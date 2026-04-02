@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Transaction History</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════
+   ROOT — Quiet Luxury Palette
+═══════════════════════════════════ */
+:root {
+  --ink:       #1c1c1c;
+  --cream:     #f6f1e9;
+  --parchment: #ede7da;
+  --gold:      #b8935a;
+  --gold-l:    #d4aa72;
+  --gold-d:    #9a7a47;
+  --sage:      #4a6741;
+  --sage-l:    #6a8c60;
+  --charcoal:  #2e2e2e;
+  --surface:   #faf7f2;
+  --border:    rgba(184,147,90,0.18);
+  --border-h:  rgba(184,147,90,0.35);
+  --text-sec:  #6b6459;
+  --error:     #9b3a3a;
+  --radius:    6px;
+  --sb-w:      240px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* Grain overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+  opacity:.35;
+}
+
+/* BG Canvas */
+#bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.04;
+}
+
+/* ═══════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════ */
+.layout{display:flex;min-height:100vh;position:relative;z-index:2;}
+
+/* ═══════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════ */
+.sidebar{
+  width:var(--sb-w);min-height:100vh;
+  background:rgba(250,247,242,0.96);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:400;
+  transition:transform .3s cubic-bezier(.16,1,.3,1);
+  overflow-y:auto;
+}
+@media(max-width:1023px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+}
+.sb-top{padding:20px 18px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.sb-logo-mark{width:30px;height:30px;background:var(--ink);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0;}
+.sb-logo-mark::after{content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:13px;height:1.5px;background:var(--gold);border-radius:2px;box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream);}
+.sb-logo-text{font-family:'Cormorant Garamond',serif;font-size:1.18rem;font-weight:600;color:var(--ink);letter-spacing:.04em;line-height:1;}
+.sb-logo-text span{color:var(--gold)}
+.sb-admin-badge{font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:rgba(184,147,90,.1);border:1px solid var(--border);border-radius:100px;padding:2px 7px;margin-top:3px;display:inline-block;}
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.sb-section-label{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-sec);padding:10px 10px 4px;display:block;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);text-decoration:none;color:var(--charcoal);font-size:.78rem;letter-spacing:.04em;transition:all .2s;cursor:pointer;border:1px solid transparent;position:relative;}
+.sb-item svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;transition:stroke .2s;}
+.sb-item:hover{background:rgba(184,147,90,.07);color:var(--gold);border-color:var(--border);}
+.sb-item.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.sb-item.active svg{stroke:var(--gold)}
+.sb-badge{margin-left:auto;background:var(--gold);color:var(--cream);font-size:.58rem;font-weight:600;padding:2px 7px;border-radius:100px;min-width:20px;text-align:center;}
+.sb-item.active .sb-badge{background:var(--gold-l);color:var(--ink)}
+.sb-bottom{padding:14px 10px;border-top:1px solid var(--border);flex-shrink:0;}
+.sb-user{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;transition:background .2s;}
+.sb-user:hover{background:rgba(184,147,90,.06)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--parchment);box-shadow:0 0 0 2px var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0;}
+.sb-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-role{font-size:.62rem;color:var(--text-sec);letter-spacing:.04em}
+.sb-overlay{display:none;position:fixed;inset:0;z-index:350;background:rgba(28,28,28,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.sb-overlay.show{display:block}
+
+/* ═══════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════ */
+.main-area{flex:1;margin-left:0;min-height:100vh;display:flex;flex-direction:column;}
+@media(min-width:1024px){.main-area{margin-left:var(--sb-w)}}
+
+/* ═══════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════ */
+.top-header{
+  position:sticky;top:0;z-index:300;
+  background:rgba(246,241,233,0.94);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:62px;
+  display:flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.ham-btn{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:4px;flex-shrink:0;}
+.ham-btn span{display:block;width:19px;height:1.5px;background:var(--ink);transition:all .3s}
+@media(min-width:1024px){.ham-btn{display:none}}
+.back-pill{display:flex;align-items:center;gap:6px;background:rgba(184,147,90,.08);border:1px solid var(--border);border-radius:100px;padding:5px 13px 5px 10px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--charcoal);cursor:pointer;text-decoration:none;transition:all .22s;white-space:nowrap;flex-shrink:0;}
+.back-pill svg{width:13px;height:13px;stroke:var(--gold);stroke-width:2;fill:none}
+.back-pill:hover{border-color:var(--gold);color:var(--gold)}
+.header-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.notif-btn{position:relative;width:34px;height:34px;background:rgba(184,147,90,.07);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.notif-btn:hover{border-color:var(--gold)}
+.notif-btn svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;stroke-width:1.8}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:1.5px solid var(--cream);}
+.header-avatar{width:32px;height:32px;border-radius:50%;background:var(--parchment);box-shadow:0 0 0 2px var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0;}
+.header-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.header-role{font-size:.62rem;color:var(--text-sec)}
+.header-uinfo{display:none}
+@media(min-width:480px){.header-uinfo{display:block}}
+
+/* ═══════════════════════════════════
+   PAGE WRAPPER
+═══════════════════════════════════ */
+.page-wrapper{flex:1;max-width:1400px;padding:28px 20px 60px;}
+@media(min-width:640px){.page-wrapper{padding:32px 28px 60px}}
+@media(min-width:1024px){.page-wrapper{padding:36px 40px 80px}}
+
+/* ═══════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════ */
+.sec-label{font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:400;line-height:1.15;color:var(--ink);}
+.sec-sub{font-size:.8rem;color:var(--text-sec);font-weight:300;margin-top:4px}
+
+/* ═══════════════════════════════════
+   CARDS
+═══════════════════════════════════ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;transition:border-color .25s;}
+.card-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--ink);}
+.card-body{padding:20px}
+
+/* ═══════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════ */
+.form-input{
+  width:100%;padding:9px 12px;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--ink);
+  outline:none;transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;
+}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.08)}
+.form-input::placeholder{color:#c0b8ae}
+.form-input::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;filter:invert(60%) sepia(30%) saturate(400%) hue-rotate(10deg);}
+.form-select{
+  width:100%;padding:9px 12px;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--ink);
+  outline:none;cursor:pointer;
+  transition:border-color .2s;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9' stroke='%236b6459' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:16px;
+  padding-right:32px;
+}
+.form-select:focus{border-color:var(--gold)}
+
+/* ═══════════════════════════════════
+   BUTTONS
+═══════════════════════════════════ */
+.btn-primary{padding:9px 22px;background:var(--ink);color:var(--cream);border:1px solid var(--ink);font-family:'DM Sans',sans-serif;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .22s;white-space:nowrap;}
+.btn-primary:hover{background:var(--charcoal);border-color:var(--charcoal);box-shadow:0 4px 14px rgba(28,28,28,.15)}
+.btn-ghost{padding:7px 16px;background:transparent;color:var(--charcoal);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .22s;white-space:nowrap;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-gold{padding:7px 14px;background:rgba(184,147,90,.09);border:1px solid rgba(184,147,90,.25);color:var(--gold-d);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .2s;white-space:nowrap;}
+.btn-gold:hover{background:rgba(184,147,90,.18);border-color:var(--gold)}
+.btn-sm{padding:5px 11px;font-size:.63rem;letter-spacing:.07em;}
+
+/* ═══════════════════════════════════
+   BADGES / STATUS
+═══════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500;}
+.b-deposit{background:rgba(74,103,65,.1);color:var(--sage);border:1px solid rgba(74,103,65,.2)}
+.b-withdraw{background:rgba(155,58,58,.08);color:#9b3a3a;border:1px solid rgba(155,58,58,.18)}
+.b-pending{background:rgba(184,147,90,.1);color:var(--gold-d);border:1px solid var(--border)}
+.b-approved{background:rgba(74,103,65,.1);color:var(--sage);border:1px solid rgba(74,103,65,.2)}
+.b-completed{background:rgba(74,103,65,.08);color:var(--sage-l);border:1px solid rgba(74,103,65,.15)}
+.b-rejected{background:rgba(155,58,58,.08);color:#9b3a3a;border:1px solid rgba(155,58,58,.18)}
+
+/* ═══════════════════════════════════
+   TABLE
+═══════════════════════════════════ */
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap::-webkit-scrollbar{height:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--gold)}
+table.dtbl{width:100%;border-collapse:collapse;font-size:.78rem;min-width:900px}
+.dtbl th{padding:10px 14px;background:var(--parchment);color:var(--text-sec);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:400;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+.dtbl td{padding:12px 14px;border-bottom:1px solid rgba(184,147,90,.07);color:var(--ink);vertical-align:middle;}
+.dtbl tbody tr:last-child td{border-bottom:none}
+.dtbl tbody tr:hover td{background:rgba(184,147,90,.025)}
+.dtbl tbody tr.hidden-row{display:none}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(28,28,28,.45);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:translateY(24px) scale(.97);transition:transform .3s cubic-bezier(.16,1,.3,1);}
+.modal-overlay.open .modal-box{transform:none}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:400;color:var(--ink)}
+.modal-close{width:30px;height:30px;border-radius:50%;background:transparent;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.modal-close:hover{border-color:var(--gold);background:rgba(184,147,90,.07)}
+.modal-close svg{width:13px;height:13px;stroke:var(--charcoal);fill:none;stroke-width:2}
+.modal-body{padding:20px 22px 24px}
+
+/* Detail rows inside modal */
+.detail-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(184,147,90,.08);}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);flex-shrink:0;width:130px;padding-top:1px;}
+.detail-value{font-size:.82rem;color:var(--ink);word-break:break-all;flex:1;}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+#toast{
+  position:fixed;top:20px;left:50%;
+  transform:translateX(-50%) translateY(-90px);
+  background:rgba(28,28,28,.97);
+  border:1px solid rgba(184,147,90,.3);border-radius:10px;
+  padding:11px 24px;z-index:9000;color:var(--gold);
+  font-size:.75rem;letter-spacing:.06em;
+  box-shadow:0 8px 28px rgba(0,0,0,.15);
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(74,103,65,.4);color:var(--sage-l)}
+#toast.err{border-color:rgba(155,58,58,.4);color:#c97070}
+
+/* ═══════════════════════════════════
+   REVEAL
+═══════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.vis{opacity:1;transform:none}
+.divider{height:1px;background:var(--border);margin:28px 0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);display:inline-block;margin-right:4px;animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Stat cards */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;transition:border-color .25s;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;line-height:1.1;margin-top:4px}
+.stat-lbl{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);}
+
+/* Hash truncate */
+.hash-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem;color:var(--text-sec);font-family:monospace;}
+
+/* Pagination */
+.page-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);border:1px solid var(--border);background:var(--cream);font-size:.72rem;color:var(--charcoal);cursor:pointer;transition:all .2s;}
+.page-btn:hover{border-color:var(--gold);color:var(--gold)}
+.page-btn.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+/* Search icon wrapper */
+.search-wrap{position:relative;flex:1;min-width:0}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;}
+.search-icon svg{width:14px;height:14px;stroke:var(--text-sec);fill:none;stroke-width:1.8}
+.search-wrap .form-input{padding-left:34px}
+
+/* Chart container */
+.chart-wrap{position:relative;width:100%;height:260px}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="toast">✓</div>
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════ TRANSACTION DETAIL MODAL ══════════ -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Transaction Details</div>
+        <div style="font-size:.67rem;color:var(--text-sec);margin-top:2px" id="modal-txid-sub">—</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body-content">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     LAYOUT SHELL
+══════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ╔════════════════════════════╗
+       ║        SIDEBAR             ║
+       ╚════════════════════════════╝ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo-mark"></div>
+      <div>
+        <div class="sb-logo-text">Season<span>Rise</span> 📈</div>
+        <span class="sb-admin-badge">Admin Panel</span>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <span class="sb-section-label">Main</span>
+      <a class="sb-item" href="Admin-Dashboard.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        User Management
+        <span class="sb-badge">50K</span>
+      </a>
+      <a class="sb-item" href="season-management.html">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Season Management
+      </a>
+      <span class="sb-section-label">Requests</span>
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Withdraw Requests
+        <span class="sb-badge">12</span>
+      </a>
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Deposit Requests
+        <span class="sb-badge">7</span>
+      </a>
+      <span class="sb-section-label">Records</span>
+      <a class="sb-item active" href="#">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Transaction History
+      </a>
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">AD</div>
+        <div>
+          <div class="sb-uname">Admin User</div>
+          <div class="sb-role">Super Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ╔════════════════════════════════════════╗
+       ║           MAIN AREA                    ║
+       ╚════════════════════════════════════════╝ -->
+  <div class="main-area">
+
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="ham-btn" id="ham-btn" onclick="openSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+      <a class="back-pill" href="Admin-Dashboard.html">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Dashboard
+      </a>
+      <div class="header-right">
+        <div class="notif-btn" onclick="showToast('3 new notifications')">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="header-avatar">AD</div>
+        <div class="header-uinfo">
+          <div class="header-uname">Admin User</div>
+          <div class="header-role">Super Administrator</div>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- ── PAGE CONTENT ── -->
+    <div class="page-wrapper">
+
+      <!-- PAGE TITLE -->
+      <div class="reveal" style="margin-bottom:28px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+        <div>
+          <span class="sec-label">Admin · SeasonRise Platform</span>
+          <h1 class="sec-title">Transaction History</h1>
+          <p class="sec-sub"><span class="live-dot"></span>Live ledger · All deposit &amp; withdrawal records</p>
+        </div>
+        <div style="align-self:flex-end">
+          <button class="btn-primary" onclick="exportCSV()">↓ Export CSV</button>
+        </div>
+      </div>
+
+
+      <!-- ══════════ FILTER BAR ══════════ -->
+      <div class="reveal card" style="margin-bottom:20px;transition-delay:.03s">
+        <div class="card-body" style="padding:16px 20px">
+          <div style="display:grid;gap:10px;grid-template-columns:1fr" id="filter-grid">
+            <!-- Search -->
+            <div class="search-wrap">
+              <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+              <input class="form-input" type="text" id="search-input" placeholder="Search by user, amount, or transaction ID…" oninput="applyFilters()">
+            </div>
+            <!-- Date range + type filter -->
+            <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr">
+              <div>
+                <div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">From Date</div>
+                <input class="form-input" type="date" id="date-from" onchange="applyFilters()">
+              </div>
+              <div>
+                <div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">To Date</div>
+                <input class="form-input" type="date" id="date-to" onchange="applyFilters()">
+              </div>
+              <div>
+                <div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Transaction Type</div>
+                <select class="form-select" id="type-filter" onchange="applyFilters()">
+                  <option value="all">All Transactions</option>
+                  <option value="deposit">Deposits Only</option>
+                  <option value="withdrawal">Withdrawals Only</option>
+                </select>
+              </div>
+            </div>
+            <!-- Filter result count + clear -->
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <span style="font-size:.72rem;color:var(--text-sec)" id="filter-result-label">Showing all 20 transactions</span>
+              <button class="btn-ghost btn-sm" onclick="clearFilters()">Clear Filters</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <style>
+        @media(min-width:640px){#filter-grid{}}
+      </style>
+
+
+      <!-- ══════════ STAT CARDS ══════════ -->
+      <div class="reveal" style="display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-bottom:24px;transition-delay:.06s" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-lbl">Total Transactions</div>
+          <div class="stat-val" id="stat-total">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Total Deposits</div>
+          <div class="stat-val" style="color:var(--sage)" id="stat-deposits">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Total Withdrawals</div>
+          <div class="stat-val" style="color:#9b3a3a" id="stat-withdrawals">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Total Amount Processed</div>
+          <div class="stat-val" style="color:var(--gold)" id="stat-amount">—</div>
+        </div>
+      </div>
+      <style>@media(min-width:640px){#stats-grid{grid-template-columns:repeat(4,1fr)}}</style>
+
+
+      <!-- ══════════ CHART SECTION ══════════ -->
+      <div class="reveal card" style="margin-bottom:24px;transition-delay:.09s">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Daily Flow — Last 30 Days</div>
+            <div style="font-size:.67rem;color:var(--text-sec);margin-top:2px">Deposits vs Withdrawals</div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--text-sec)">
+              <div style="width:12px;height:3px;background:var(--sage);border-radius:2px"></div> Deposits
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--text-sec)">
+              <div style="width:12px;height:3px;background:#9b3a3a;border-radius:2px"></div> Withdrawals
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="line-chart"></canvas>
+          </div>
+        </div>
+        <!-- Mini bar summary -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)">
+          <div style="padding:14px 18px;border-right:1px solid var(--border)">
+            <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec)">30-Day Deposits</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--sage);margin-top:3px" id="chart-dep-total">—</div>
+          </div>
+          <div style="padding:14px 18px;border-right:1px solid var(--border)">
+            <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec)">30-Day Withdrawals</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:#9b3a3a;margin-top:3px" id="chart-wd-total">—</div>
+          </div>
+          <div style="padding:14px 18px;">
+            <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec)">Net Flow</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--gold);margin-top:3px" id="chart-net">—</div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ══════════ TRANSACTION TABLE ══════════ -->
+      <div class="reveal card" style="transition-delay:.12s">
+        <div class="card-head">
+          <div>
+            <div class="card-title">All Transactions</div>
+            <div style="font-size:.67rem;color:var(--text-sec);margin-top:2px" id="table-sub-label">Complete ledger</div>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="dtbl">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>User</th>
+                <th>Amount (USDT)</th>
+                <th>Details</th>
+                <th>Date &amp; Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tx-tbody">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty state -->
+        <div id="no-results" style="display:none;text-align:center;padding:44px 20px;color:var(--text-sec);font-size:.8rem">
+          <div style="font-size:2rem;margin-bottom:10px;opacity:.5">🔍</div>
+          No transactions match your filters.
+        </div>
+
+        <!-- Pagination -->
+        <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <span style="font-size:.7rem;color:var(--text-sec)" id="page-info">Page 1 of 2</span>
+          <div style="display:flex;gap:6px;align-items:center" id="pagination-btns">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-wrapper -->
+  </div><!-- /main-area -->
+</div><!-- /layout -->
+
+
+<script>
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+function openSidebar(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sb-overlay').classList.add('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').classList.remove('show');
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='show'+(type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.className=''},3200);
+}
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function fmtUSDT(n){
+  if(n>=1000000) return '$'+(n/1000000).toFixed(2)+'M';
+  if(n>=1000)    return '$'+(n/1000).toFixed(1)+'K';
+  return '$'+n.toFixed(2);
+}
+function fmtNum(n){return n.toLocaleString('en-US')}
+function randBetween(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function uid(){return 'TXN-'+Math.random().toString(36).slice(2,10).toUpperCase()}
+function hashAddr(){return '0x'+Array.from({length:40},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('')}
+function txHash(){return '0x'+Array.from({length:64},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('')}
+
+/* ══════════════════════════════════════
+   DATA — 20 sample transactions
+══════════════════════════════════════ */
+const USERS=[
+  {name:'Arash Karimi',     email:'arash.karimi@email.com',     uid:'USR-0041'},
+  {name:'Fatima Al-Hassan', email:'fatima.alhassan@email.com',  uid:'USR-0078'},
+  {name:'Rohan Mehta',      email:'rohan.mehta@email.com',      uid:'USR-0133'},
+  {name:'Elena Vostrikova', email:'elena.v@email.com',          uid:'USR-0209'},
+  {name:'James Okafor',     email:'j.okafor@email.com',         uid:'USR-0317'},
+  {name:'Mei Lin',          email:'mei.lin@email.com',          uid:'USR-0422'},
+  {name:'Carlos Ibáñez',    email:'c.ibanez@email.com',         uid:'USR-0558'},
+  {name:'Nadia Fournier',   email:'nadia.f@email.com',          uid:'USR-0614'},
+  {name:'Ivan Petrov',      email:'ivan.petrov@email.com',      uid:'USR-0703'},
+  {name:'Sara Williams',    email:'sara.w@email.com',           uid:'USR-0891'},
+];
+const NETWORKS=['TRC-20','ERC-20','BEP-20'];
+const STATUSES=['Pending','Approved','Completed','Rejected'];
+const STATUS_W=[10,20,55,15]; // weights
+
+function weightedStatus(){
+  const r=Math.random()*100,w=STATUS_W;
+  if(r<w[0]) return 'Pending';
+  if(r<w[0]+w[1]) return 'Approved';
+  if(r<w[0]+w[1]+w[2]) return 'Completed';
+  return 'Rejected';
+}
+
+function generateTx(index){
+  const type=Math.random()>0.45?'deposit':'withdrawal';
+  const user=USERS[index%USERS.length];
+  const amount=parseFloat((Math.random()*49900+100).toFixed(2));
+  const status=weightedStatus();
+  const now=new Date();
+  const daysAgo=randBetween(0,29);
+  const hoursAgo=randBetween(0,23);
+  const txDate=new Date(now.getTime()-daysAgo*86400000-hoursAgo*3600000);
+  const network=NETWORKS[randBetween(0,2)];
+  return {
+    id:uid(),
+    type,
+    user,
+    amount,
+    wallet:hashAddr(),
+    txHash:txHash(),
+    network,
+    date:txDate,
+    status,
+    rejectionReason: status==='Rejected'
+      ? ['Insufficient KYC verification','Wallet address mismatch','Flagged by risk engine','Duplicate transaction detected'][randBetween(0,3)]
+      : null,
+  };
+}
+
+// Build 20 transactions
+let allTx=Array.from({length:20},(_,i)=>generateTx(i));
+// Sort by date desc
+allTx.sort((a,b)=>b.date-a.date);
+
+/* ══════════════════════════════════════
+   FILTER STATE
+══════════════════════════════════════ */
+let filteredTx=[...allTx];
+let currentPage=1;
+const PER_PAGE=10;
+
+function applyFilters(){
+  const q=document.getElementById('search-input').value.trim().toLowerCase();
+  const df=document.getElementById('date-from').value;
+  const dt=document.getElementById('date-to').value;
+  const tp=document.getElementById('type-filter').value;
+
+  filteredTx=allTx.filter(tx=>{
+    // Search
+    if(q){
+      const haystack=(tx.user.name+tx.user.uid+tx.id+tx.amount).toLowerCase();
+      if(!haystack.includes(q)) return false;
+    }
+    // Date from
+    if(df && tx.date < new Date(df+'T00:00:00')) return false;
+    // Date to
+    if(dt && tx.date > new Date(dt+'T23:59:59')) return false;
+    // Type
+    if(tp!=='all' && tx.type!==tp) return false;
+    return true;
+  });
+
+  currentPage=1;
+  updateStats();
+  renderTable();
+  renderPagination();
+  updateFilterLabel();
+}
+
+function clearFilters(){
+  document.getElementById('search-input').value='';
+  document.getElementById('date-from').value='';
+  document.getElementById('date-to').value='';
+  document.getElementById('type-filter').value='all';
+  applyFilters();
+  showToast('Filters cleared','ok');
+}
+
+function updateFilterLabel(){
+  document.getElementById('filter-result-label').textContent=
+    `Showing ${filteredTx.length} of ${allTx.length} transactions`;
+}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+function updateStats(){
+  const deps=filteredTx.filter(t=>t.type==='deposit');
+  const wds=filteredTx.filter(t=>t.type==='withdrawal');
+  const total=filteredTx.reduce((s,t)=>s+t.amount,0);
+
+  document.getElementById('stat-total').textContent=filteredTx.length;
+  document.getElementById('stat-deposits').textContent=deps.length;
+  document.getElementById('stat-withdrawals').textContent=wds.length;
+  document.getElementById('stat-amount').textContent=fmtUSDT(total);
+  document.getElementById('table-sub-label').textContent=
+    filteredTx.length===1?'1 transaction':''+filteredTx.length+' transactions';
+}
+
+/* ══════════════════════════════════════
+   TABLE RENDER
+══════════════════════════════════════ */
+function fmtDateTime(d){
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
+    +' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+}
+
+function statusBadge(s){
+  const map={Pending:'b-pending',Approved:'b-approved',Completed:'b-completed',Rejected:'b-rejected'};
+  return `<span class="badge ${map[s]||''}">${s}</span>`;
+}
+function typeBadge(t){
+  return t==='deposit'
+    ? `<span class="badge b-deposit">↓ Deposit</span>`
+    : `<span class="badge b-withdraw">↑ Withdraw</span>`;
+}
+
+function renderTable(){
+  const tbody=document.getElementById('tx-tbody');
+  const noRes=document.getElementById('no-results');
+
+  if(!filteredTx.length){
+    tbody.innerHTML='';
+    noRes.style.display='block';
+    return;
+  }
+  noRes.style.display='none';
+
+  const start=(currentPage-1)*PER_PAGE;
+  const pageRows=filteredTx.slice(start,start+PER_PAGE);
+
+  tbody.innerHTML=pageRows.map(tx=>`
+    <tr>
+      <td>${typeBadge(tx.type)}</td>
+      <td>
+        <div style="font-size:.8rem;font-weight:500;color:var(--ink)">${tx.user.name}</div>
+        <div style="font-size:.65rem;color:var(--text-sec)">${tx.user.uid}</div>
+      </td>
+      <td>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ink)">${fmtUSDT(tx.amount)}</div>
+        <div style="font-size:.62rem;color:var(--text-sec)">${tx.network}</div>
+      </td>
+      <td>
+        <div class="hash-cell" title="${tx.wallet}">${tx.wallet}</div>
+        <div class="hash-cell" title="${tx.txHash}" style="margin-top:2px;opacity:.6">${tx.txHash}</div>
+      </td>
+      <td style="font-size:.75rem;color:var(--text-sec);white-space:nowrap">${fmtDateTime(tx.date)}</td>
+      <td>${statusBadge(tx.status)}</td>
+      <td>
+        <button class="btn-gold btn-sm" onclick="openModal('${tx.id}')">View Details</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ══════════════════════════════════════
+   PAGINATION
+══════════════════════════════════════ */
+function renderPagination(){
+  const totalPages=Math.ceil(filteredTx.length/PER_PAGE)||1;
+  document.getElementById('page-info').textContent=`Page ${currentPage} of ${totalPages}`;
+
+  const wrap=document.getElementById('pagination-btns');
+  wrap.innerHTML='';
+
+  // Prev
+  const prev=document.createElement('button');
+  prev.className='page-btn';
+  prev.innerHTML='‹';
+  prev.disabled=currentPage===1;
+  prev.onclick=()=>{if(currentPage>1){currentPage--;renderTable();renderPagination();}};
+  wrap.appendChild(prev);
+
+  // Page numbers
+  for(let p=1;p<=totalPages;p++){
+    const btn=document.createElement('button');
+    btn.className='page-btn'+(p===currentPage?' active':'');
+    btn.textContent=p;
+    btn.onclick=(()=>{const pg=p;return()=>{currentPage=pg;renderTable();renderPagination();}})();
+    wrap.appendChild(btn);
+  }
+
+  // Next
+  const next=document.createElement('button');
+  next.className='page-btn';
+  next.innerHTML='›';
+  next.disabled=currentPage===totalPages;
+  next.onclick=()=>{if(currentPage<totalPages){currentPage++;renderTable();renderPagination();}};
+  wrap.appendChild(next);
+}
+
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+function openModal(txId){
+  const tx=allTx.find(t=>t.id===txId);
+  if(!tx) return;
+
+  document.getElementById('modal-txid-sub').textContent=tx.id;
+
+  const rows=[
+    ['Transaction ID', tx.id],
+    ['Type',          tx.type==='deposit'?'↓ Deposit':'↑ Withdrawal'],
+    ['Status',        tx.status+(tx.rejectionReason?' — '+tx.rejectionReason:'')],
+    ['Amount',        fmtUSDT(tx.amount)+' USDT'],
+    ['Network',       tx.network],
+    ['User Name',     tx.user.name],
+    ['User Email',    tx.user.email],
+    ['User ID',       tx.user.uid],
+    ['Wallet Address',tx.wallet],
+    ['Transaction Hash',tx.txHash],
+    ['Date & Time',   fmtDateTime(tx.date)],
+  ];
+  if(tx.rejectionReason){
+    rows.push(['Rejection Reason', tx.rejectionReason]);
+  }
+
+  document.getElementById('modal-body-content').innerHTML=
+    `<div>${rows.map(([label,val])=>`
+      <div class="detail-row">
+        <div class="detail-label">${label}</div>
+        <div class="detail-value">${val}</div>
+      </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap">
+      ${tx.status==='Pending'?`
+        <button class="btn-ghost" onclick="changeStatus('${tx.id}','Rejected')">Reject</button>
+        <button class="btn-primary" onclick="changeStatus('${tx.id}','Approved')">Approve</button>
+      `:''}
+      <button class="btn-ghost" onclick="closeModal()">Close</button>
+    </div>`;
+
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('detail-modal').classList.remove('open');
+}
+
+function changeStatus(txId,newStatus){
+  const tx=allTx.find(t=>t.id===txId);
+  if(!tx) return;
+  tx.status=newStatus;
+  closeModal();
+  applyFilters();
+  showToast(`✓ Transaction ${newStatus.toLowerCase()}`,newStatus==='Approved'?'ok':'err');
+}
+
+/* ══════════════════════════════════════
+   CHART — Line chart: 30-day flow
+══════════════════════════════════════ */
+function buildChartData(){
+  const days=30;
+  const labels=[];
+  const depData=[];
+  const wdData=[];
+  const now=new Date();
+
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(now.getTime()-i*86400000);
+    labels.push(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}));
+    // Realistic fake: base + seasonal + noise
+    const base=180000;
+    const seasonal=Math.sin((days-i)/days*Math.PI)*60000;
+    const depNoise=(Math.random()-.3)*80000;
+    const wdNoise=(Math.random()-.4)*60000;
+    depData.push(Math.max(5000,Math.round(base+seasonal+depNoise)));
+    wdData.push(Math.max(2000,Math.round((base*0.6)+seasonal*0.5+wdNoise)));
+  }
+  return {labels,depData,wdData};
+}
+
+function initChart(){
+  const {labels,depData,wdData}=buildChartData();
+
+  const depSum=depData.reduce((a,b)=>a+b,0);
+  const wdSum=wdData.reduce((a,b)=>a+b,0);
+  document.getElementById('chart-dep-total').textContent=fmtUSDT(depSum);
+  document.getElementById('chart-wd-total').textContent=fmtUSDT(wdSum);
+  const net=depSum-wdSum;
+  document.getElementById('chart-net').textContent=(net>=0?'+':'')+fmtUSDT(net);
+
+  const ctx=document.getElementById('line-chart').getContext('2d');
+  new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {
+          label:'Deposits',
+          data:depData,
+          borderColor:'#4a6741',
+          backgroundColor:'rgba(74,103,65,.07)',
+          borderWidth:1.8,
+          pointRadius:2,
+          pointHoverRadius:4,
+          tension:.35,
+          fill:true,
+        },
+        {
+          label:'Withdrawals',
+          data:wdData,
+          borderColor:'#9b3a3a',
+          backgroundColor:'rgba(155,58,58,.06)',
+          borderWidth:1.8,
+          pointRadius:2,
+          pointHoverRadius:4,
+          tension:.35,
+          fill:true,
+        },
+      ],
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(28,28,28,.95)',
+          titleColor:'#b8935a',
+          bodyColor:'#f6f1e9',
+          borderColor:'rgba(184,147,90,.3)',
+          borderWidth:1,
+          padding:10,
+          titleFont:{family:"'Cormorant Garamond', serif",size:12},
+          bodyFont:{family:"'DM Sans', sans-serif",size:11},
+          callbacks:{
+            label:ctx=>{
+              const v=ctx.raw;
+              return ` ${ctx.dataset.label}: $${(v/1000).toFixed(1)}K`;
+            }
+          }
+        },
+      },
+      scales:{
+        x:{
+          grid:{color:'rgba(184,147,90,.07)',drawBorder:false},
+          ticks:{
+            color:'#6b6459',font:{family:"'DM Sans',sans-serif",size:9},
+            maxTicksLimit:10,maxRotation:0,
+          },
+        },
+        y:{
+          grid:{color:'rgba(184,147,90,.07)',drawBorder:false},
+          ticks:{
+            color:'#6b6459',font:{family:"'DM Sans',sans-serif",size:9},
+            callback:v=>'$'+(v/1000).toFixed(0)+'K',
+          },
+        },
+      },
+    },
+  });
+}
+
+/* ══════════════════════════════════════
+   EXPORT CSV
+══════════════════════════════════════ */
+function exportCSV(){
+  const headers=['ID','Type','User','User ID','Amount (USDT)','Network','Wallet','TX Hash','Date','Status'];
+  const rows=filteredTx.map(t=>[
+    t.id,t.type,t.user.name,t.user.uid,t.amount.toFixed(2),
+    t.network,t.wallet,t.txHash,
+    t.date.toISOString().slice(0,19).replace('T',' '),
+    t.status,
+  ]);
+  const csv=[headers,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='transactions.csv';
+  a.click();
+  showToast('✓ CSV exported','ok');
+}
+
+/* ══════════════════════════════════════
+   MODAL OVERLAY CLOSE
+══════════════════════════════════════ */
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+/* ══════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════ */
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});
+},{threshold:.05});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ══════════════════════════════════════
+   BG CANVAS — Candlestick + Wave
+══════════════════════════════════════ */
+(function(){
+  const canvas=document.getElementById('bg-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,candles=[],waves=[];
+  function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+    buildCandles();buildWaves();
+  }
+  function buildCandles(){
+    candles=[];
+    const cols=Math.floor(W/28);
+    for(let i=0;i<cols;i++){
+      candles.push({
+        x:i*28+14,
+        open:H*0.35+(Math.random()-.5)*H*0.28,
+        close:H*0.35+(Math.random()-.5)*H*0.28,
+        high:0,low:0,
+        speed:0.003+Math.random()*0.004,
+        phase:Math.random()*Math.PI*2,
+      });
+    }
+    candles.forEach(c=>{
+      c.high=Math.min(c.open,c.close)-Math.random()*H*0.04;
+      c.low=Math.max(c.open,c.close)+Math.random()*H*0.04;
+    });
+  }
+  function buildWaves(){
+    waves=Array.from({length:3},(_,i)=>({
+      amplitude:40+i*20,freq:0.005+i*0.002,
+      speed:0.0008+i*0.0004,phase:i*Math.PI/1.5,
+      yBase:H*(0.3+i*0.2),
+    }));
+  }
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);t+=0.012;
+    candles.forEach(c=>{
+      const dy=Math.sin(t*c.speed*100+c.phase)*H*0.015;
+      const o=c.open+dy,cl=c.close-dy;
+      const bull=cl<o;
+      const col=bull?'rgba(74,103,65,1)':'rgba(155,58,58,1)';
+      const bodyH=Math.abs(o-cl)||2,bodyY=Math.min(o,cl);
+      ctx.strokeStyle=col;ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.moveTo(c.x,c.high+dy);ctx.lineTo(c.x,bodyY);
+      ctx.moveTo(c.x,bodyY+bodyH);ctx.lineTo(c.x,c.low+dy);
+      ctx.stroke();
+      ctx.fillStyle=col;
+      ctx.fillRect(c.x-5,bodyY,10,bodyH||2);
+    });
+    waves.forEach((w,wi)=>{
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(184,147,90,${0.4-wi*0.08})`;
+      ctx.lineWidth=1.2-wi*0.2;
+      for(let x=0;x<=W;x+=4){
+        const y=w.yBase+Math.sin(x*w.freq+t*w.speed*100+w.phase)*w.amplitude;
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);
+  resize();draw();
+})();
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+applyFilters();
+initChart();
+</script>
+</body>
+</html>

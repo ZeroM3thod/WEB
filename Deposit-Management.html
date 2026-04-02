@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Deposit Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══ VaultX Quiet Luxury Palette ══ */
+:root{
+  --ink:#1c1c1c;--cream:#f6f1e9;--parchment:#ede7da;
+  --gold:#b8935a;--gold-l:#d4aa72;--gold-d:#9a7a47;
+  --sage:#4a6741;--sage-l:#6a8c60;--charcoal:#2e2e2e;
+  --surface:#faf7f2;--border:rgba(184,147,90,0.18);
+  --text-sec:#6b6459;--error:#9b3a3a;--radius:5px;
+  --sb-w:240px;--hdr-h:62px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");opacity:.38}
+#bg-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.04}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sb-w);background:rgba(250,247,242,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:600;transition:transform .3s cubic-bezier(.16,1,.3,1);overflow-y:auto}
+@media(max-width:1023px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}}
+.sb-top{padding:20px 18px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sb-mark{width:30px;height:30px;background:var(--ink);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0}
+.sb-mark::after{content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:13px;height:1.5px;background:var(--gold);border-radius:2px;box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream)}
+.sb-logo{font-family:'Cormorant Garamond',serif;font-size:1.18rem;font-weight:600;color:var(--ink);letter-spacing:.04em;line-height:1}
+.sb-logo span{color:var(--gold)}
+.sb-badge{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:rgba(184,147,90,.1);border:1px solid var(--border);border-radius:100px;padding:2px 7px;margin-top:3px;display:inline-block}
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.sb-sec{font-size:.57rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-sec);padding:10px 10px 4px;display:block}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);text-decoration:none;color:var(--charcoal);font-size:.78rem;letter-spacing:.04em;transition:all .2s;cursor:pointer;border:1px solid transparent}
+.sb-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8}
+.sb-item:hover{background:rgba(184,147,90,.07);color:var(--gold);border-color:var(--border)}
+.sb-item.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.sb-item.active svg{stroke:var(--gold)}
+.sb-cnt{margin-left:auto;background:var(--gold);color:var(--cream);font-size:.57rem;font-weight:600;padding:2px 7px;border-radius:100px;min-width:18px;text-align:center}
+.sb-item.active .sb-cnt{background:rgba(255,255,255,.18);color:var(--gold-l)}
+.sb-bottom{padding:14px 10px;border-top:1px solid var(--border);flex-shrink:0}
+.sb-user{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;transition:background .2s}
+.sb-user:hover{background:rgba(184,147,90,.06)}
+.sb-av{width:32px;height:32px;border-radius:50%;background:var(--parchment);box-shadow:0 0 0 2px var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0}
+.sb-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-role{font-size:.62rem;color:var(--text-sec)}
+.sb-ov{display:none;position:fixed;inset:0;z-index:350;background:rgba(28,28,28,.45);backdrop-filter:blur(4px)}
+.sb-ov.show{display:block}
+
+/* ── TOP BAR ── */
+.topbar{position:sticky;top:0;z-index:300;background:rgba(246,241,233,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 20px;height:var(--hdr-h);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ham{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:3px;flex-shrink:0}
+.ham span{display:block;width:19px;height:1.5px;background:var(--ink);transition:all .3s}
+@media(min-width:1024px){.ham{display:none}}
+.back-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(184,147,90,.08);border:1px solid var(--border);border-radius:100px;padding:5px 13px 5px 10px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--charcoal);cursor:pointer;text-decoration:none;transition:all .22s;flex-shrink:0}
+.back-pill svg{width:13px;height:13px;stroke:var(--gold);stroke-width:2;fill:none;flex-shrink:0}
+.back-pill:hover{border-color:var(--gold);color:var(--gold)}
+.srch{position:relative;flex:1;max-width:280px}
+.srch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--text-sec);fill:none;stroke-width:1.8;pointer-events:none}
+.srch input{width:100%;padding:8px 12px 8px 33px;background:var(--cream);border:1px solid var(--border);border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);outline:none;transition:border-color .2s}
+.srch input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.07)}
+.srch input::placeholder{color:#c0b8ae}
+.hdr-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.notif-btn{width:34px;height:34px;background:rgba(184,147,90,.07);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;position:relative}
+.notif-btn:hover{border-color:var(--gold)}
+.notif-btn svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;stroke-width:1.8}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:1.5px solid var(--cream)}
+.hdr-av{width:32px;height:32px;border-radius:50%;background:var(--parchment);box-shadow:0 0 0 2px var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0}
+.hdr-ui{display:none}
+@media(min-width:480px){.hdr-ui{display:block}.hdr-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}.hdr-role{font-size:.62rem;color:var(--text-sec)}}
+.btn-logout{padding:6px 14px;background:transparent;border:1px solid var(--border);color:var(--text-sec);font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .22s}
+.btn-logout:hover{border-color:var(--error,#9b3a3a);color:var(--error,#9b3a3a)}
+
+/* ── LAYOUT ── */
+.main-wrap{display:flex;min-height:100vh;flex-direction:column}
+@media(min-width:1024px){.main-wrap{margin-left:var(--sb-w)}}
+.content{flex:1;padding:24px 18px 60px}
+@media(min-width:768px){.content{padding:28px 28px 60px}}
+
+/* ── SHARED ── */
+.sec-label{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);display:inline-block;margin-right:4px;animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Stats */
+.stats-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden;transition:all .3s}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:2px;height:0;background:var(--gold);transition:height .4s}
+.stat-card:hover{border-color:rgba(184,147,90,.3);transform:translateY(-1px);box-shadow:0 6px 20px rgba(184,147,90,.07)}
+.stat-card:hover::before{height:100%}
+.stat-card::after{content:'';position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(184,147,90,.06) 0%,transparent 70%);top:-16px;right:-8px;pointer-events:none}
+.st-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.st-icon svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.st-num{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--ink);line-height:1;margin-bottom:4px}
+.st-lbl{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)}
+.st-sub{font-size:.65rem;color:var(--text-sec);margin-top:3px}
+
+/* Chart */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden}
+.ch-h{height:120px}
+@media(min-width:640px){.ch-h{height:160px}}
+
+/* Chips */
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:4px 12px;border-radius:100px;background:rgba(184,147,90,.07);border:1px solid var(--border);font-size:.66rem;letter-spacing:.06em;color:var(--text-sec);cursor:pointer;transition:all .2s}
+.chip.active,.chip:hover{background:rgba(184,147,90,.15);border-color:var(--gold-d);color:var(--gold-d)}
+
+/* Table */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.table-head{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.table-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:400;color:var(--ink)}
+.table-sub{font-size:.68rem;color:var(--text-sec);margin-top:2px}
+.tscroll{overflow-x:auto}
+.tscroll::-webkit-scrollbar{height:3px}
+.tscroll::-webkit-scrollbar-thumb{background:var(--gold)}
+table.dt{width:100%;border-collapse:collapse;font-size:.77rem;min-width:800px}
+.dt thead{position:sticky;top:0;z-index:1}
+.dt th{padding:10px 13px;background:var(--parchment);color:var(--text-sec);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;font-weight:400;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.dt td{padding:12px 13px;border-bottom:1px solid rgba(184,147,90,.07);color:var(--ink);vertical-align:middle;transition:background .15s}
+.dt tbody tr:last-child td{border-bottom:none}
+.dt tbody tr:hover td{background:rgba(184,147,90,.025)}
+.td-u{display:flex;align-items:center;gap:8px}
+.td-av{width:27px;height:27px;border-radius:50%;background:var(--parchment);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.67rem;font-weight:600;color:var(--gold);flex-shrink:0}
+.td-nm{font-weight:500;font-size:.79rem;color:var(--ink);line-height:1.2}
+.td-sub{font-size:.65rem;color:var(--text-sec)}
+.td-mono{font-family:monospace;font-size:.69rem;color:var(--text-sec);cursor:pointer;white-space:nowrap;transition:color .2s}
+.td-mono:hover{color:var(--gold)}
+.td-amt{font-family:'Cormorant Garamond',serif;font-size:.96rem;font-weight:500;color:var(--sage);white-space:nowrap}
+.badge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.b-pend{background:rgba(184,147,90,.1);color:var(--gold-d);border:1px solid var(--border)}
+.b-conf{background:rgba(74,103,65,.1);color:var(--sage);border:1px solid rgba(74,103,65,.2)}
+.b-rej{background:rgba(155,58,58,.08);color:#9b3a3a;border:1px solid rgba(155,58,58,.16)}
+.pag{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.pag-info{font-size:.69rem;color:var(--text-sec)}
+.pag-btns{display:flex;gap:4px}
+.pag-btn{padding:4px 10px;background:var(--cream);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.68rem;cursor:pointer;border-radius:var(--radius);transition:all .2s;color:var(--charcoal)}
+.pag-btn.active,.pag-btn:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.empty-state{padding:40px 20px;text-align:center}
+.empty-t{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:300;color:var(--text-sec);margin-bottom:5px}
+.empty-b{font-size:.75rem;color:var(--text-sec);font-weight:300}
+
+/* Buttons */
+.btn-ink{padding:8px 18px;background:var(--ink);color:var(--cream);border:1px solid var(--ink);font-family:'DM Sans',sans-serif;font-size:.73rem;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .3s;position:relative;overflow:hidden;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn-ink::after{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s ease;z-index:0}
+.btn-ink span,.btn-ink svg{position:relative;z-index:1}
+.btn-ink:hover{border-color:var(--gold)}
+.btn-ink:hover::after{transform:scaleX(1)}
+.btn-ink:active{transform:scale(.97)}
+.btn-ghost{padding:7px 16px;background:transparent;color:var(--charcoal);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .22s;white-space:nowrap}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-conf{padding:5px 11px;background:rgba(74,103,65,.1);border:1px solid rgba(74,103,65,.2);color:var(--sage);font-family:'DM Sans',sans-serif;font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .2s;white-space:nowrap}
+.btn-conf:hover{background:rgba(74,103,65,.2);border-color:rgba(74,103,65,.4)}
+.btn-conf:disabled{opacity:.38;cursor:default}
+.btn-rej{padding:5px 11px;background:rgba(155,58,58,.07);border:1px solid rgba(155,58,58,.16);color:#9b3a3a;font-family:'DM Sans',sans-serif;font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .2s;white-space:nowrap}
+.btn-rej:hover{background:rgba(155,58,58,.15);border-color:rgba(155,58,58,.3)}
+.btn-view{padding:5px 11px;background:rgba(184,147,90,.08);border:1px solid var(--border);color:var(--gold-d);font-family:'DM Sans',sans-serif;font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .2s;white-space:nowrap}
+.btn-view:hover{background:rgba(184,147,90,.18);border-color:var(--gold)}
+
+/* Toast */
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-90px);background:rgba(28,28,28,.97);border:1px solid rgba(184,147,90,.3);border-radius:10px;padding:11px 24px;z-index:9000;color:var(--gold);font-size:.75rem;letter-spacing:.06em;box-shadow:0 8px 28px rgba(0,0,0,.15);transition:transform .4s cubic-bezier(.16,1,.3,1);white-space:nowrap;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(74,103,65,.4);color:var(--sage-l,#6a8c60)}
+#toast.err{border-color:rgba(155,58,58,.4);color:#c97070}
+
+/* Modal */
+.ov{position:fixed;inset:0;z-index:8000;background:rgba(28,28,28,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease}
+@media(min-width:600px){.ov{align-items:center;padding:20px}}
+.ov.open{opacity:1;pointer-events:all}
+.mb{background:var(--cream);border:1px solid var(--border);border-radius:16px 16px 0 0;width:100%;max-width:600px;padding:26px 22px 36px;transform:translateY(100%);transition:transform .38s cubic-bezier(.16,1,.3,1);max-height:92svh;overflow-y:auto}
+@media(min-width:600px){.mb{border-radius:14px;transform:scale(.94) translateY(14px);max-height:86vh}}
+.ov.open .mb{transform:translateY(0)}
+@media(min-width:600px){.ov.open .mb{transform:scale(1) translateY(0)}}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.mttl{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--ink)}
+.mcls{width:27px;height:27px;background:var(--parchment);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-sec);font-size:.84rem;transition:all .2s;flex-shrink:0}
+.mcls:hover{border-color:var(--gold);color:var(--gold)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+@media(max-width:480px){.dgrid{grid-template-columns:1fr}}
+.dfull{grid-column:span 2}
+@media(max-width:480px){.dfull{grid-column:span 1}}
+.dcell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 13px}
+.dl{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:3px}
+.dv{font-size:.82rem;color:var(--ink);word-break:break-all}
+.dv.gold{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:1.05rem}
+.dv.sage{color:var(--sage)}
+.dv.mono{font-family:monospace;font-size:.74rem;cursor:pointer}
+.dv.err-c{color:var(--error)}
+.mact{display:flex;gap:9px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border)}
+.conf-note{border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:.73rem;line-height:1.75;font-weight:300}
+.cn-info{background:rgba(184,147,90,.05);border:1px solid rgba(184,147,90,.2);color:var(--text-sec)}
+.cn-warn{background:rgba(155,58,58,.05);border:1px solid rgba(155,58,58,.2);color:#9b3a3a}
+.cn-ok{background:rgba(74,103,65,.05);border:1px solid rgba(74,103,65,.18);color:var(--sage)}
+
+/* Form inside modal */
+.fi{padding:10px 13px;background:var(--cream);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--ink);border-radius:var(--radius);outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.07)}
+.fi::placeholder{color:#bbb4ac}
+.fi-ta{padding:10px 13px;background:var(--cream);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--ink);border-radius:var(--radius);outline:none;transition:border-color .2s;width:100%;resize:vertical;min-height:78px}
+.fi-ta:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.07)}
+.fl{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);display:block;margin-bottom:5px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+
+/* Legend */
+.leg-dot{width:9px;height:3px;border-radius:2px;display:inline-block}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.reveal.vis{opacity:1;transform:none}
+
+/* date inputs */
+.date-in{padding:8px 11px;background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:.76rem;color:var(--ink);outline:none;transition:border-color .2s;cursor:pointer}
+.date-in:focus{border-color:var(--gold)}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="toast">✓</div>
+<div class="sb-ov" id="sb-ov" onclick="closeSB()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <div class="sb-mark"></div>
+    <div>
+      <div class="sb-logo">Season<span>Rise</span> 📈</div>
+      <span class="sb-badge">Admin Panel</span>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <span class="sb-sec">Main</span>
+    <a class="sb-item" href="seasonrise-admin.html">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+    </a>
+    <a class="sb-item" href="#" onclick="toast('User Management — coming soon.')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>User Management
+    </a>
+    <a class="sb-item" href="#" onclick="toast('Season Management — coming soon.')">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Season Management
+    </a>
+    <span class="sb-sec">Finance</span>
+    <a class="sb-item" href="seasonrise-withdrawals.html">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Withdrawals
+    </a>
+    <a class="sb-item active">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Deposits<span class="sb-cnt" id="sb-cnt">0</span>
+    </a>
+    <a class="sb-item" href="#" onclick="toast('Transaction History — coming soon.')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Transactions
+    </a>
+    <span class="sb-sec">System</span>
+    <a class="sb-item" href="#" onclick="toast('Settings — coming soon.')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Settings
+    </a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-av">AD</div>
+      <div><div class="sb-uname">Admin User</div><div class="sb-role">Super Administrator</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="ham" onclick="openSB()"><span></span><span></span><span></span></div>
+    <a class="back-pill" href="seasonrise-admin.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Dashboard
+    </a>
+    <div class="srch">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Search users, hashes…" oninput="applyFilters()">
+    </div>
+    <div class="hdr-r">
+      <div class="notif-btn" onclick="toast('3 new notifications')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="hdr-av">AD</div>
+      <div class="hdr-ui"><div class="hdr-uname">Admin User</div><div class="hdr-role">Super Administrator</div></div>
+      <button class="btn-logout" onclick="toast('Logging out…')">Logout</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Page header -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px" class="reveal">
+      <div>
+        <span class="sec-label">Admin · Finance</span>
+        <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,4vw,2.1rem);font-weight:400;line-height:1.15;color:var(--ink)">Deposit Management</h1>
+        <p style="font-size:.79rem;color:var(--text-sec);font-weight:300;margin-top:4px"><span class="live-dot"></span>Live · Monitoring all incoming deposits</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-self:flex-end">
+        <input class="date-in" type="date" id="df" value="2025-01-01" onchange="applyFilters()" title="From">
+        <input class="date-in" type="date" id="dt" value="2025-12-31" onchange="applyFilters()" title="To">
+        <button class="btn-ink" onclick="exportCSV()">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="position:relative;z-index:1"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export CSV</span>
+        </button>
+        <button class="btn-ghost" onclick="toast('Data refreshed.')">↻</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid reveal" style="margin-bottom:16px;transition-delay:.04s">
+      <div class="stat-card">
+        <div class="st-icon" style="background:rgba(184,147,90,.08)"><svg viewBox="0 0 24 24" style="stroke:var(--gold)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+        <div class="st-num" id="s-pend">0</div>
+        <div class="st-lbl">Pending</div>
+        <div class="st-sub" id="s-pend-a">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="st-icon" style="background:rgba(74,103,65,.08)"><svg viewBox="0 0 24 24" style="stroke:var(--sage)"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="st-num" id="s-conf">0</div>
+        <div class="st-lbl">Confirmed</div>
+        <div class="st-sub" id="s-conf-a">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="st-icon" style="background:rgba(28,28,28,.06)"><svg viewBox="0 0 24 24" style="stroke:var(--charcoal)"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2"/></svg></div>
+        <div class="st-num" id="s-today">$0</div>
+        <div class="st-lbl">Received Today</div>
+        <div class="st-sub">Apr 1, 2025</div>
+      </div>
+      <div class="stat-card">
+        <div class="st-icon" style="background:rgba(184,147,90,.08)"><svg viewBox="0 0 24 24" style="stroke:var(--gold-d)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="st-num" id="s-month">$0</div>
+        <div class="st-lbl">This Month</div>
+        <div class="st-sub">March–April 2025</div>
+      </div>
+    </div>
+
+    <!-- Chart strip -->
+    <div class="chart-card reveal" style="margin-bottom:16px;transition-delay:.07s">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ink)">7-Day Deposit Volume</div>
+          <div style="font-size:.68rem;color:var(--text-sec)">Daily deposit amounts in USDT</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:.68rem;color:var(--text-sec);flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:5px"><span class="leg-dot" style="background:var(--sage)"></span>Confirmed</span>
+          <span style="display:flex;align-items:center;gap:5px"><span class="leg-dot" style="background:var(--gold)"></span>Pending</span>
+          <span style="display:flex;align-items:center;gap:5px"><span class="leg-dot" style="background:#9b3a3a"></span>Rejected</span>
+        </div>
+      </div>
+      <div class="ch-h"><canvas id="volChart"></canvas></div>
+    </div>
+
+    <!-- Filter chips -->
+    <div class="chips reveal" style="margin-bottom:14px;transition-delay:.09s">
+      <div class="chip active" onclick="setChip('all',this)">All Status</div>
+      <div class="chip" onclick="setChip('pending',this)">Pending</div>
+      <div class="chip" onclick="setChip('confirmed',this)">Confirmed</div>
+      <div class="chip" onclick="setChip('rejected',this)">Rejected</div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card reveal" style="transition-delay:.11s">
+      <div class="table-head">
+        <div>
+          <div class="table-title">Deposit Records</div>
+          <div class="table-sub" id="tbl-sub">All records</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-ghost" style="font-size:.68rem;border-color:rgba(74,103,65,.25);color:var(--sage)" onclick="confirmAllPending()">Confirm All Pending</button>
+        </div>
+      </div>
+      <div class="tscroll">
+        <table class="dt">
+          <thead>
+            <tr>
+              <th>User</th><th>Username</th><th>Amount (USDT)</th>
+              <th>Network</th><th>Transaction Hash</th>
+              <th>Date</th><th>Season</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="empty-state" style="display:none">
+        <div class="empty-t">No deposits found</div>
+        <div class="empty-b">Try adjusting your search or filter.</div>
+      </div>
+      <div class="pag">
+        <div class="pag-info" id="pag-info">—</div>
+        <div class="pag-btns">
+          <button class="pag-btn" onclick="toast('Previous page')">← Prev</button>
+          <button class="pag-btn active">1</button>
+          <button class="pag-btn" onclick="toast('Next page')">Next →</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="ov" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="mb">
+    <div class="mhd">
+      <span class="mttl" id="m-title">Deposit Details</span>
+      <button class="mcls" onclick="closeModal()">✕</button>
+    </div>
+    <div id="m-note" style="display:none"></div>
+    <div id="m-body"></div>
+    <div class="mact" id="m-act"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ── BG CANVAS ── */
+const cvs=document.getElementById('bg-canvas'),cx=cvs.getContext('2d');
+let W,H,candles=[],waves=[];
+function setupBg(){
+  W=cvs.width=window.innerWidth;H=cvs.height=window.innerHeight;
+  const n=Math.max(5,Math.floor(W/52));
+  candles=Array.from({length:n},(_,i)=>({
+    x:(i/n)*W+10+Math.random()*18,y:H*.12+Math.random()*H*.74,
+    w:8+Math.random()*9,h:14+Math.random()*70,wick:6+Math.random()*22,
+    up:Math.random()>.42,spd:.15+Math.random()*.35,ph:Math.random()*Math.PI*2}));
+  const pts=Math.ceil(W/36)+2;
+  waves=[0,1,2,3].map(i=>({
+    pts:Array.from({length:pts},(_,j)=>({x:j*36,y:H*(.1+i*.24)+Math.random()*44})),
+    spd:.1+i*.04,ph:i*1.4,amp:13+i*8,
+    col:i%2===0?'rgba(74,103,65,':'rgba(184,147,90,',opa:i%2===0?'.7)':'.55)'}));}
+let T=0;
+(function draw(){
+  cx.clearRect(0,0,W,H);T+=.011;
+  waves.forEach(w=>{cx.beginPath();w.pts.forEach((p,j)=>{const y=p.y+Math.sin(T*w.spd+j*.3+w.ph)*w.amp;j===0?cx.moveTo(p.x,y):cx.lineTo(p.x,y)});cx.strokeStyle=w.col+w.opa;cx.lineWidth=1;cx.stroke()});
+  candles.forEach(c=>{const b=Math.sin(T*c.spd+c.ph)*7,x=c.x,y=c.y+b;cx.strokeStyle='rgba(28,28,28,.8)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x+c.w/2,y-c.wick);cx.lineTo(x+c.w/2,y+c.h+c.wick);cx.stroke();cx.fillStyle=c.up?'rgba(74,103,65,.88)':'rgba(184,147,90,.82)';cx.fillRect(x,y,c.w,c.h);cx.strokeRect(x,y,c.w,c.h)});
+  requestAnimationFrame(draw);})();
+window.addEventListener('resize',setupBg);setupBg();
+
+/* ── REVEAL ── */
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis')})},{threshold:.06});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ── SIDEBAR ── */
+function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('sb-ov').classList.add('show');document.body.style.overflow='hidden'}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-ov').classList.remove('show');document.body.style.overflow=''}
+
+/* ── TOAST ── */
+function toast(msg,cls=''){const t=document.getElementById('toast');t.textContent=msg;t.className='show'+(cls?' '+cls:'');clearTimeout(t._t);t._t=setTimeout(()=>{t.className=''},3300)}
+
+/* ── DATA ── */
+let deposits=[
+  {id:'DEP001',init:'RK',name:'Rakib Kowshar',   un:'@rakib.investor', amt:2174.65,network:'TRC-20',hash:'a1b2c3d4e5f6g7h8901234',date:'2025-03-28',season:'S5',note:'Season 5 initial deposit',reason:'',status:'confirmed'},
+  {id:'DEP002',init:'SN',name:'Sharmin Nahar',   un:'@sharmin.nahar',  amt:800.00, network:'ERC-20',hash:'0xAbCd1234EfGh5678IjKl90',date:'2025-03-29',season:'S5',note:'First investment S5',reason:'',status:'confirmed'},
+  {id:'DEP003',init:'AH',name:'Aminul Hossain',  un:'@aminul.h',       amt:500.00, network:'TRC-20',hash:'TRz9Y8X7W6V5U4T3S2R1Q0P',date:'2025-03-30',season:'S6',note:'Season 6 early entry',reason:'',status:'pending'},
+  {id:'DEP004',init:'FK',name:'Farzana Khanam',  un:'@farzana.k',      amt:300.00, network:'BSC',   hash:'0xBNB2468ACEDFG13579246',date:'2025-03-31',season:'S5',note:'Top-up deposit',reason:'',status:'pending'},
+  {id:'DEP005',init:'MR',name:'Mostafizur R.',   un:'@mostafiz.r',     amt:5000.00,network:'TRC-20',hash:'TRa0B9C8D7E6F5G4H3I2J1',date:'2025-04-01',season:'S7',note:'Large Season 7 deposit',reason:'',status:'pending'},
+  {id:'DEP006',init:'NB',name:'Nasreen Begum',   un:'@nasreen.b',      amt:450.00, network:'ERC-20',hash:'0xNB9876543210ABCDEF1234',date:'2025-03-27',season:'S5',note:'Mid-season deposit',reason:'',status:'confirmed'},
+  {id:'DEP007',init:'JH',name:'Jahangir Hossain',un:'@jahangir.h',     amt:1000.00,network:'BSC',   hash:'0xJH1234567890EFGH123456',date:'2025-04-01',season:'S5',note:'New investor first deposit',reason:'',status:'pending'},
+  {id:'DEP008',init:'RA',name:'Roksana Akter',   un:'@roksana.a',      amt:750.00, network:'TRC-20',hash:'TRr1O2K3S4A5N6A7K8T9E0',date:'2025-03-26',season:'S6',note:'Season 6 deposit',reason:'Transaction hash mismatch — please resubmit',status:'rejected'},
+  {id:'DEP009',init:'KH',name:'Karim Hossain',   un:'@karim.h',        amt:2500.00,network:'TRC-20',hash:'TRk0A9R1I2M3H4O5S6S7A8I',date:'2025-03-25',season:'S4',note:'Late Season 4 top-up',reason:'',status:'confirmed'},
+  {id:'DEP010',init:'PM',name:'Parvin Molla',    un:'@parvin.m',       amt:600.00, network:'ERC-20',hash:'0xPM1357924680WXYZ123456',date:'2025-03-24',season:'S6',note:'Season 6 entry',reason:'',status:'pending'},
+  {id:'DEP011',init:'SM',name:'Salma Moni',      un:'@salma.m',        amt:1200.00,network:'TRC-20',hash:'TRs1A2L3M4A5M6O7N8I9J0',date:'2025-04-01',season:'S7',note:'Season 7 first deposit',reason:'',status:'pending'},
+  {id:'DEP012',init:'HK',name:'Hasibul Karim',   un:'@hasibul.k',      amt:350.00, network:'BSC',   hash:'0xHK4567890ABCDEF123456AB',date:'2025-03-22',season:'S5',note:'Mid-season BSC deposit',reason:'Insufficient network confirmations',status:'rejected'},
+];
+deposits=deposits.map(d=>({...d}));
+
+let currentChip='all';
+let currentModal=null;
+
+/* ── STATS ── */
+function updateStats(){
+  const fmt=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pend=deposits.filter(d=>d.status==='pending');
+  const conf=deposits.filter(d=>d.status==='confirmed');
+  const tod =deposits.filter(d=>d.date==='2025-04-01');
+  const month=deposits.filter(d=>d.date>='2025-03-01'&&d.status==='confirmed');
+  document.getElementById('s-pend').textContent=pend.length;
+  document.getElementById('s-pend-a').textContent=fmt(pend.reduce((s,d)=>s+d.amt,0));
+  document.getElementById('s-conf').textContent=conf.length;
+  document.getElementById('s-conf-a').textContent=fmt(conf.reduce((s,d)=>s+d.amt,0));
+  document.getElementById('s-today').textContent='$'+tod.reduce((s,d)=>s+d.amt,0).toLocaleString();
+  document.getElementById('s-month').textContent='$'+Math.round(month.reduce((s,d)=>s+d.amt,0)/1000)+'K';
+  document.getElementById('sb-cnt').textContent=pend.length;
+}
+
+/* ── CHART ── */
+function buildChart(){
+  const ctx=document.getElementById('volChart').getContext('2d');
+  const labels=['26 Mar','27 Mar','28 Mar','29 Mar','30 Mar','31 Mar','1 Apr'];
+  const conf=[2500,450,2174,800,0,0,4700];
+  const pend=[0,0,0,0,300,0,1600];
+  const rej =[350,0,750,0,0,0,0];
+  const g1=ctx.createLinearGradient(0,0,0,175);g1.addColorStop(0,'rgba(74,103,65,.18)');g1.addColorStop(1,'rgba(74,103,65,0)');
+  const g2=ctx.createLinearGradient(0,0,0,175);g2.addColorStop(0,'rgba(184,147,90,.18)');g2.addColorStop(1,'rgba(184,147,90,0)');
+  const g3=ctx.createLinearGradient(0,0,0,175);g3.addColorStop(0,'rgba(155,58,58,.14)');g3.addColorStop(1,'rgba(155,58,58,0)');
+  new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Confirmed',data:conf,fill:true,backgroundColor:g1,borderColor:'rgba(74,103,65,.85)',borderWidth:2,pointBackgroundColor:'rgba(74,103,65,.9)',pointBorderColor:'#faf7f2',pointBorderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.42},
+      {label:'Pending',  data:pend,fill:true,backgroundColor:g2,borderColor:'rgba(184,147,90,.85)',borderWidth:2,pointBackgroundColor:'rgba(184,147,90,.9)',pointBorderColor:'#faf7f2',pointBorderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.42},
+      {label:'Rejected', data:rej, fill:true,backgroundColor:g3,borderColor:'rgba(155,58,58,.75)',borderWidth:2,pointBackgroundColor:'rgba(155,58,58,.9)',pointBorderColor:'#faf7f2',pointBorderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.42},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(28,28,28,.96)',borderColor:'rgba(184,147,90,.3)',borderWidth:1,titleColor:'#d4aa72',bodyColor:'#f6f1e9',titleFont:{family:'DM Sans',size:10},bodyFont:{family:'DM Sans',size:11},padding:10,callbacks:{label:c=>`  ${c.dataset.label}: $${c.raw.toLocaleString()}`}}},scales:{x:{grid:{color:'rgba(184,147,90,.06)',drawBorder:false},ticks:{color:'#6b6459',font:{family:'DM Sans',size:9}}},y:{grid:{color:'rgba(184,147,90,.06)',drawBorder:false},ticks:{color:'#6b6459',font:{family:'DM Sans',size:9},callback:v=>'$'+(v>=1000?(v/1000).toFixed(1)+'K':v)}}},interaction:{intersect:false,mode:'index'}}
+  });
+}
+
+/* ── FILTER ── */
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const df=document.getElementById('df').value;
+  const dt=document.getElementById('dt').value;
+  return deposits.filter(d=>{
+    const mC=currentChip==='all'||d.status===currentChip;
+    const mQ=!q||d.name.toLowerCase().includes(q)||d.un.toLowerCase().includes(q)||d.id.toLowerCase().includes(q)||d.hash.toLowerCase().includes(q)||d.network.toLowerCase().includes(q);
+    const mD=(!df||d.date>=df)&&(!dt||d.date<=dt);
+    return mC&&mQ&&mD;
+  });
+}
+function applyFilters(){renderTable()}
+function setChip(c,el){currentChip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderTable()}
+
+/* ── TABLE ── */
+function bCls(s){return s==='confirmed'?'b-conf':s==='rejected'?'b-rej':'b-pend'}
+
+function renderTable(){
+  const rows=getFiltered();
+  document.getElementById('tbl-sub').textContent=`${rows.length} record${rows.length!==1?'s':''} · filtered`;
+  document.getElementById('pag-info').textContent=`Showing ${rows.length} of ${deposits.length} records`;
+  const empty=document.getElementById('empty-state');
+  const tbody=document.getElementById('tbody');
+  if(!rows.length){tbody.innerHTML='';empty.style.display='block';return}
+  empty.style.display='none';
+  tbody.innerHTML=rows.map(d=>{
+    const isPend=d.status==='pending';
+    const hShort=d.hash.length>18?d.hash.substring(0,12)+'…'+d.hash.slice(-4):d.hash;
+    const acts=isPend
+      ?`<div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn-conf" onclick="openConfirm('${d.id}')">Confirm</button>
+          <button class="btn-rej"  onclick="openReject('${d.id}')">Reject</button>
+          <button class="btn-view" onclick="openView('${d.id}')">View</button>
+        </div>`
+      :`<button class="btn-view" onclick="openView('${d.id}')">Details</button>`;
+    return `<tr>
+      <td><div class="td-u"><div class="td-av">${d.init}</div><div class="td-nm">${d.name}</div></div></td>
+      <td><span class="td-sub">${d.un}</span></td>
+      <td><span class="td-amt">+$${d.amt.toLocaleString('en-US',{minimumFractionDigits:2})}</span></td>
+      <td><span class="badge" style="background:rgba(28,28,28,.06);border:1px solid rgba(28,28,28,.1);color:var(--charcoal);font-size:.56rem">${d.network}</span></td>
+      <td><span class="td-mono" title="${d.hash}" onclick="copyTxt('${d.hash}')">${hShort}</span></td>
+      <td><span class="td-sub">${d.date}</span></td>
+      <td><span class="badge b-pend" style="font-size:.56rem">${d.season}</span></td>
+      <td><span class="badge ${bCls(d.status)}">${d.status}</span></td>
+      <td>${acts}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── CONFIRM ALL ── */
+function confirmAllPending(){
+  const pend=getFiltered().filter(d=>d.status==='pending');
+  if(!pend.length){toast('No pending deposits in current view.');return}
+  if(!confirm(`Confirm all ${pend.length} pending deposits? Total: $${pend.reduce((s,d)=>s+d.amt,0).toLocaleString()}`))return;
+  pend.forEach(d=>{d.status='confirmed'});
+  renderTable();updateStats();
+  toast(`✓ ${pend.length} deposits confirmed!`,'ok');
+}
+
+/* ── MODAL ── */
+function buildDetailGrid(d){
+  return `
+    <div class="dgrid">
+      <div class="dcell"><div class="dl">ID</div><div class="dv" style="font-family:monospace;font-size:.77rem">${d.id}</div></div>
+      <div class="dcell"><div class="dl">Status</div><div class="dv"><span class="badge ${bCls(d.status)}">${d.status}</span></div></div>
+      <div class="dcell"><div class="dl">User</div><div class="dv">${d.name}</div></div>
+      <div class="dcell"><div class="dl">Username</div><div class="dv td-sub">${d.un}</div></div>
+      <div class="dcell"><div class="dl">Amount (USDT)</div><div class="dv gold">+$${d.amt.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+      <div class="dcell"><div class="dl">Network</div><div class="dv">${d.network}</div></div>
+      <div class="dcell"><div class="dl">Season</div><div class="dv">${d.season}</div></div>
+      <div class="dcell"><div class="dl">Date</div><div class="dv">${d.date}</div></div>
+      <div class="dcell dfull"><div class="dl">Transaction Hash</div><div class="dv mono" onclick="copyTxt('${d.hash}')" title="Click to copy">${d.hash}</div></div>
+      ${d.reason?`<div class="dcell dfull"><div class="dl">Rejection Reason</div><div class="dv err-c">${d.reason}</div></div>`:''}
+      <div class="dcell dfull"><div class="dl">Note</div><div class="dv">${d.note}</div></div>
+    </div>`;
+}
+
+function openView(id){
+  const d=deposits.find(x=>x.id===id);if(!d)return;
+  currentModal=id;
+  document.getElementById('m-title').textContent=`Deposit · ${d.id}`;
+  document.getElementById('m-note').style.display='none';
+  document.getElementById('m-body').innerHTML=buildDetailGrid(d);
+  const acts=d.status==='pending'
+    ?`<button class="btn-conf" style="flex:1;padding:10px;font-size:.72rem" onclick="openConfirm('${d.id}')">✓ Confirm</button>
+       <button class="btn-rej"  style="flex:1;padding:10px;font-size:.72rem" onclick="openReject('${d.id}')">✕ Reject</button>
+       <button class="btn-ghost" style="padding:10px 14px;font-size:.72rem" onclick="closeModal()">Close</button>`
+    :`<button class="btn-ghost" style="flex:1;padding:10px;font-size:.72rem" onclick="closeModal()">Close</button>
+      <button class="btn-ghost" style="padding:10px 14px;font-size:.72rem" onclick="copyTxt('${d.hash}')">Copy Hash</button>`;
+  document.getElementById('m-act').innerHTML=acts;
+  openModal();
+}
+
+function openConfirm(id){
+  const d=deposits.find(x=>x.id===id);if(!d)return;
+  currentModal=id;
+  document.getElementById('m-title').textContent='Confirm Deposit';
+  const noteEl=document.getElementById('m-note');
+  noteEl.style.display='block';noteEl.className='conf-note cn-ok';
+  noteEl.innerHTML=`You are confirming a deposit of <strong>$${d.amt.toLocaleString('en-US',{minimumFractionDigits:2})} USDT</strong> via <strong>${d.network}</strong> from <strong>${d.name}</strong>. Please verify the transaction hash before proceeding.`;
+  document.getElementById('m-body').innerHTML=`
+    <div class="dgrid">
+      <div class="dcell"><div class="dl">User</div><div class="dv">${d.name}</div></div>
+      <div class="dcell"><div class="dl">Amount</div><div class="dv gold">+$${d.amt.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+      <div class="dcell"><div class="dl">Network</div><div class="dv">${d.network}</div></div>
+      <div class="dcell"><div class="dl">Season</div><div class="dv">${d.season}</div></div>
+      <div class="dcell dfull"><div class="dl">Transaction Hash (verify before confirming)</div><div class="dv mono" onclick="copyTxt('${d.hash}')" title="Click to copy">${d.hash}</div></div>
+    </div>`;
+  document.getElementById('m-act').innerHTML=`
+    <button class="btn-conf" style="flex:1;padding:10px;font-size:.72rem" onclick="doConfirm('${d.id}')">✓ Confirm Deposit</button>
+    <button class="btn-ghost" style="flex:1;padding:10px;font-size:.72rem" onclick="closeModal()">Cancel</button>`;
+  openModal();
+}
+
+function openReject(id){
+  const d=deposits.find(x=>x.id===id);if(!d)return;
+  currentModal=id;
+  document.getElementById('m-title').textContent='Reject Deposit';
+  const noteEl=document.getElementById('m-note');
+  noteEl.style.display='block';noteEl.className='conf-note cn-warn';
+  noteEl.innerHTML=`⚠ You are about to <strong>reject</strong> a deposit of <strong>$${d.amt.toLocaleString('en-US',{minimumFractionDigits:2})} USDT</strong> from <strong>${d.name}</strong>. A reason is required and will be sent to the user.`;
+  document.getElementById('m-body').innerHTML=`
+    <div class="dgrid">
+      <div class="dcell"><div class="dl">User</div><div class="dv">${d.name}</div></div>
+      <div class="dcell"><div class="dl">Amount</div><div class="dv td-amt">$${d.amt.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+      <div class="dcell dfull"><div class="dl">Transaction Hash</div><div class="dv mono">${d.hash}</div></div>
+    </div>
+    <div class="fg">
+      <label class="fl" for="rej-reason">Rejection Reason <span style="color:var(--error)">*</span></label>
+      <textarea class="fi-ta" id="rej-reason" placeholder="Enter a clear reason for rejection. This message will be sent to the user…">${d.reason||''}</textarea>
+      <span style="font-size:.67rem;color:var(--text-sec);margin-top:2px">Required · Minimum 10 characters.</span>
+    </div>`;
+  document.getElementById('m-act').innerHTML=`
+    <button class="btn-rej" style="flex:1;padding:10px;font-size:.72rem" onclick="doReject('${d.id}')">✕ Confirm Rejection</button>
+    <button class="btn-ghost" style="flex:1;padding:10px;font-size:.72rem" onclick="closeModal()">Cancel</button>`;
+  openModal();
+}
+
+function doConfirm(id){
+  const d=deposits.find(x=>x.id===id);if(!d)return;
+  d.status='confirmed';
+  closeModal();renderTable();updateStats();
+  toast(`✓ DEP ${id} confirmed — $${d.amt.toLocaleString()} USDT`,'ok');
+}
+
+function doReject(id){
+  const d=deposits.find(x=>x.id===id);if(!d)return;
+  const reason=(document.getElementById('rej-reason')?.value||'').trim();
+  if(!reason||reason.length<10){toast('Please enter a rejection reason (min 10 chars).','err');document.getElementById('rej-reason')?.focus();return}
+  d.status='rejected';d.reason=reason;
+  closeModal();renderTable();updateStats();
+  toast(`✕ DEP ${id} rejected`,'err');
+}
+
+function openModal(){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+
+/* ── COPY ── */
+function copyTxt(t){navigator.clipboard.writeText(t).catch(()=>{});toast('📋 Copied to clipboard!')}
+
+/* ── EXPORT CSV ── */
+function exportCSV(){
+  const rows=getFiltered();
+  const hdr=['ID','User','Username','Amount','Network','Hash','Date','Season','Status','Reason','Note'];
+  const lines=[hdr.join(','),...rows.map(d=>[d.id,`"${d.name}"`,d.un,d.amt,d.network,`"${d.hash}"`,d.date,d.season,d.status,`"${d.reason}"`,`"${d.note}"`].join(','))];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
+  a.download=`deposits-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  toast(`✓ Exported ${rows.length} records`,'ok');
+}
+
+/* ── INIT ── */
+updateStats();renderTable();buildChart();
+</script>
+</body>
+</html>

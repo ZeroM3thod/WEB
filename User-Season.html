@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Investment Seasons</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════
+   ROOT — Quiet Luxury Palette
+═══════════════════════════════════════ */
+:root {
+  --ink:       #1c1c1c;
+  --cream:     #f6f1e9;
+  --parchment: #ede7da;
+  --gold:      #b8935a;
+  --gold-l:    #d4aa72;
+  --sage:      #4a6741;
+  --sage-l:    #6a8c60;
+  --charcoal:  #2e2e2e;
+  --surface:   #faf7f2;
+  --border:    rgba(184,147,90,0.18);
+  --text-sec:  #6b6459;
+  --radius:    5px;
+  --sidebar-w: 220px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* Grain overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
+  opacity:.4;
+}
+
+/* BG Canvas */
+#bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.055;
+}
+
+/* ═══════════════════════════════════════
+   DESKTOP SIDEBAR (left vertical nav)
+═══════════════════════════════════════ */
+.sidebar{
+  display:none;
+  position:fixed;top:0;left:0;bottom:0;
+  width:var(--sidebar-w);
+  background:rgba(246,241,233,0.97);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-right:1px solid var(--border);
+  flex-direction:column;
+  z-index:600;
+  padding:0;
+  overflow:hidden;
+}
+@media(min-width:1024px){.sidebar{display:flex}}
+
+/* Sidebar logo area */
+.sb-logo{
+  padding:24px 20px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:9px;
+  text-decoration:none;
+}
+.sb-logo-mark{
+  width:30px;height:30px;background:var(--ink);
+  border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.sb-logo-mark::after{
+  content:'';position:absolute;bottom:5px;left:50%;
+  transform:translateX(-50%);width:13px;height:1.5px;
+  background:var(--gold);border-radius:2px;
+  box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream);
+}
+.sb-logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.22rem;font-weight:600;
+  color:var(--ink);letter-spacing:.04em;
+}
+.sb-logo-text span{color:var(--gold)}
+
+/* Sidebar nav items */
+.sb-nav{
+  flex:1;padding:16px 12px;
+  display:flex;flex-direction:column;gap:3px;
+  overflow-y:auto;
+}
+.sb-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:var(--radius);
+  text-decoration:none;color:var(--charcoal);
+  font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;
+  transition:all .2s;cursor:pointer;border:1px solid transparent;
+}
+.sb-item svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8}
+.sb-item:hover{background:rgba(184,147,90,.07);color:var(--gold);border-color:var(--border)}
+.sb-item.active{
+  background:var(--ink);color:var(--cream);
+  border-color:var(--ink);
+}
+.sb-item.active svg{stroke:var(--gold)}
+
+/* Sidebar user panel */
+.sb-user{
+  padding:16px 20px;border-top:1px solid var(--border);
+}
+.sb-user-row{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+.sb-av{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--parchment);
+  box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.82rem;font-weight:600;color:var(--gold);flex-shrink:0;
+}
+.sb-uname{font-size:.8rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-uid{font-size:.67rem;color:var(--text-sec)}
+.sb-balance{
+  background:rgba(184,147,90,.08);
+  border:1px solid var(--border);border-radius:6px;
+  padding:9px 12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.sb-bal-lbl{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec)}
+.sb-bal-amt{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;font-weight:500;color:var(--gold);
+}
+
+/* ═══════════════════════════════════════
+   MOBILE TOP NAVBAR
+═══════════════════════════════════════ */
+#topnav{
+  position:fixed;top:0;width:100%;z-index:600;
+  background:rgba(246,241,233,0.93);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+@media(min-width:1024px){#topnav{display:none}}
+.nav-inner{
+  max-width:100%;padding:0 5%;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo-wrap{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-mark{
+  width:28px;height:28px;background:var(--ink);
+  border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.logo-mark::after{
+  content:'';position:absolute;bottom:4px;left:50%;
+  transform:translateX(-50%);width:12px;height:1.5px;
+  background:var(--gold);border-radius:2px;
+  box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream);
+}
+.logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;font-weight:600;
+  color:var(--ink);letter-spacing:.04em;
+}
+.logo-text span{color:var(--gold)}
+.ham{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:3px}
+.ham span{display:block;width:20px;height:1.5px;background:var(--ink);transition:all .3s}
+
+/* Mobile menu */
+.mob-menu{
+  position:fixed;top:60px;left:0;width:100%;
+  background:var(--cream);border-bottom:1px solid var(--border);
+  padding:16px 5% 24px;z-index:590;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transform:translateY(-6px);transition:all .3s ease;
+}
+.mob-menu.open{opacity:1;pointer-events:all;transform:none}
+.mob-menu a{
+  text-decoration:none;color:var(--ink);
+  font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+  padding:12px 0;border-bottom:1px solid var(--border);
+  transition:color .2s;
+}
+.mob-menu a.active,.mob-menu a:hover{color:var(--gold)}
+.mob-menu-user{
+  display:flex;align-items:center;gap:10px;
+  padding-top:16px;
+}
+.mob-av{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--parchment);box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.8rem;font-weight:600;color:var(--gold);
+}
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT AREA
+═══════════════════════════════════════ */
+.main{
+  position:relative;z-index:2;
+  padding:72px 5% 90px;
+  min-height:100vh;
+}
+@media(min-width:1024px){
+  .main{
+    margin-left:var(--sidebar-w);
+    padding:40px 48px 60px;
+  }
+}
+.inner{max-width:1040px;margin:0 auto}
+
+/* ═══════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════ */
+.sec-label{
+  font-size:.67rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold);
+  display:block;margin-bottom:7px;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.5rem,4vw,2.4rem);
+  font-weight:400;line-height:1.15;color:var(--ink);
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:2px;height:0;background:var(--gold);
+  transition:height .4s;
+}
+.card:hover::before{height:100%}
+
+/* Buttons */
+.btn-ink{
+  padding:11px 24px;background:var(--ink);color:var(--cream);
+  border:1px solid var(--ink);font-family:'DM Sans',sans-serif;
+  font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);
+  transition:all .3s;position:relative;overflow:hidden;display:inline-block;
+}
+.btn-ink::after{
+  content:'';position:absolute;inset:0;
+  background:var(--gold);transform:scaleX(0);
+  transform-origin:left;transition:transform .3s ease;z-index:-1;
+}
+.btn-ink:hover{border-color:var(--gold)}
+.btn-ink:hover::after{transform:scaleX(1)}
+.btn-ink:active{transform:scale(.97)}
+
+.btn-ghost{
+  padding:10px 20px;background:transparent;color:var(--charcoal);
+  border:1px solid var(--border);font-family:'DM Sans',sans-serif;
+  font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;display:inline-block;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.btn-sage{
+  padding:11px 24px;background:var(--sage);color:var(--cream);
+  border:1px solid var(--sage);font-family:'DM Sans',sans-serif;
+  font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);
+  transition:all .25s;display:inline-block;
+}
+.btn-sage:hover{background:var(--sage-l);border-color:var(--sage-l)}
+
+/* Form inputs */
+.fi{
+  padding:10px 13px;
+  background:var(--cream);border:1px solid var(--border);
+  font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--ink);
+  border-radius:var(--radius);outline:none;
+  transition:border-color .2s,box-shadow .2s;width:100%;
+}
+.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.07)}
+.fi::placeholder{color:#b8b0a4}
+.fl{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec)}
+
+/* Tags */
+.tag{
+  display:inline-block;padding:3px 10px;border-radius:100px;
+  font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+}
+.tag-open{background:rgba(74,103,65,.1);color:var(--sage);border:1px solid rgba(74,103,65,.22)}
+.tag-ending{background:rgba(184,147,90,.1);color:var(--gold);border:1px solid var(--border)}
+.tag-done{background:rgba(28,28,28,.07);color:var(--charcoal);border:1px solid rgba(28,28,28,.1)}
+.tag-mine{background:rgba(184,147,90,.12);color:var(--gold);border:1px solid var(--border)}
+
+/* Season card */
+.season-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;position:relative;
+  transition:all .3s;
+}
+.season-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:2px;height:0;background:var(--gold);transition:height .4s;
+}
+.season-card:hover{transform:translateY(-2px);border-color:rgba(184,147,90,.3);box-shadow:0 8px 28px rgba(184,147,90,.08)}
+.season-card:hover::before{height:100%}
+
+.sc-head{padding:22px 22px 16px;border-bottom:1px solid var(--border)}
+.sc-body{padding:16px 22px}
+.sc-foot{padding:14px 22px;border-top:1px solid var(--border);background:var(--parchment)}
+
+.sc-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.35rem;font-weight:500;color:var(--ink);margin-bottom:8px;
+}
+.countdown{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:400;color:var(--charcoal);
+  margin:10px 0 4px;
+}
+.countdown span{color:var(--gold);font-weight:500}
+.countdown-lbl{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.detail-item span{
+  display:block;font-size:.62rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-sec);margin-bottom:3px;
+}
+.detail-item strong{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.05rem;font-weight:500;color:var(--ink);
+}
+
+.roi-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;font-weight:300;color:var(--sage);line-height:1;
+}
+
+/* Active seasons grid */
+.seasons-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+}
+@media(min-width:640px){.seasons-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.seasons-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ═══════════════════════════════════════
+   TABS
+═══════════════════════════════════════ */
+.tabs{
+  display:flex;gap:0;
+  border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;width:fit-content;
+}
+.tab{
+  padding:9px 20px;
+  background:var(--cream);color:var(--text-sec);
+  font-family:'DM Sans',sans-serif;font-size:.74rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:none;
+  border-right:1px solid var(--border);
+}
+.tab:last-child{border-right:none}
+.tab:hover{color:var(--gold)}
+.tab.active{background:var(--ink);color:var(--cream)}
+
+/* History table */
+.hist-wrap{
+  overflow-x:auto;border:1px solid var(--border);border-radius:10px;
+}
+.hist-wrap::-webkit-scrollbar{height:3px}
+.hist-wrap::-webkit-scrollbar-thumb{background:var(--gold)}
+
+table.htbl{width:100%;border-collapse:collapse;font-size:.8rem;min-width:620px}
+.htbl thead{position:sticky;top:0;z-index:1}
+.htbl th{
+  padding:11px 14px;background:var(--parchment);
+  color:var(--text-sec);font-size:.63rem;letter-spacing:.12em;
+  text-transform:uppercase;font-weight:400;
+  border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+}
+.htbl td{
+  padding:13px 14px;border-bottom:1px solid rgba(184,147,90,.07);
+  color:var(--ink);vertical-align:middle;
+}
+.htbl tbody tr:last-child td{border-bottom:none}
+.htbl tbody tr:hover td{background:rgba(184,147,90,.025)}
+
+.td-sname{
+  font-family:'Cormorant Garamond',serif;
+  font-size:.95rem;font-weight:500;color:var(--ink);margin-bottom:2px;
+}
+.td-period{font-size:.68rem;color:var(--text-sec)}
+.c-pos{color:var(--sage);font-weight:500}
+.c-neg{color:#b05252;font-weight:500}
+.c-neu{color:var(--text-sec)}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+#toast{
+  position:fixed;top:20px;left:50%;
+  transform:translateX(-50%) translateY(-80px);
+  background:rgba(28,28,28,.97);
+  border:1px solid rgba(184,147,90,.3);border-radius:10px;
+  padding:10px 22px;z-index:9000;color:var(--gold);
+  font-size:.75rem;letter-spacing:.06em;
+  box-shadow:0 8px 24px rgba(0,0,0,.14);
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(74,103,65,.4);color:var(--sage-l)}
+
+/* ═══════════════════════════════════════
+   MODAL
+═══════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(28,28,28,.62);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+@media(min-width:600px){.overlay{align-items:center;padding:20px}}
+.overlay.open{opacity:1;pointer-events:all}
+
+.modal-box{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:16px 16px 0 0;width:100%;max-width:500px;
+  padding:28px 24px 36px;
+  transform:translateY(100%);transition:transform .38s cubic-bezier(.16,1,.3,1);
+}
+@media(min-width:600px){
+  .modal-box{border-radius:14px;transform:scale(.94) translateY(14px)}
+}
+.overlay.open .modal-box{transform:translateY(0)}
+@media(min-width:600px){.overlay.open .modal-box{transform:scale(1) translateY(0)}}
+
+.modal-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:20px;
+}
+.modal-ttl{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.35rem;font-weight:400;color:var(--ink);
+}
+.modal-cls{
+  width:28px;height:28px;background:var(--parchment);
+  border:1px solid var(--border);border-radius:var(--radius);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text-sec);font-size:.85rem;transition:all .2s;
+}
+.modal-cls:hover{border-color:var(--gold);color:var(--gold)}
+
+.modal-season-badge{
+  background:rgba(184,147,90,.08);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;margin-bottom:18px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-season-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:500;color:var(--ink);
+}
+
+.amount-input-wrap{position:relative}
+.amount-input-wrap .usdt{
+  position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);
+}
+
+.modal-limits{
+  display:flex;justify-content:space-between;
+  font-size:.7rem;color:var(--text-sec);margin-top:6px;
+  letter-spacing:.04em;
+}
+
+.modal-success{
+  display:none;text-align:center;padding:8px 0 4px;
+}
+.modal-success .big{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;font-weight:300;color:var(--ink);margin-bottom:8px;
+}
+.modal-success p{font-size:.8rem;color:var(--text-sec);line-height:1.7;font-weight:300}
+
+/* ═══════════════════════════════════════
+   BOTTOM NAV (mobile)
+═══════════════════════════════════════ */
+.bot-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:400;
+  background:rgba(246,241,233,.96);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;
+  padding:9px 0 max(9px,env(safe-area-inset-bottom));
+}
+@media(min-width:1024px){.bot-nav{display:none}}
+.ni{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-sec);cursor:pointer;padding:3px 8px;
+  -webkit-tap-highlight-color:transparent;transition:color .2s;
+}
+.ni.act{color:var(--gold)}
+.ni svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
+.dep-btn{
+  width:40px;height:40px;border-radius:12px;background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:-4px;box-shadow:0 4px 12px rgba(28,28,28,.22);
+}
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.reveal.vis{opacity:1;transform:none}
+
+/* Progress bar (pool fill) */
+.pool-bar{
+  height:5px;background:rgba(184,147,90,.12);
+  border-radius:100px;overflow:hidden;margin-top:6px;
+}
+.pool-fill{
+  height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));
+  border-radius:100px;box-shadow:0 0 6px rgba(184,147,90,.4);
+  transition:width 1.4s ease;
+}
+
+/* Live dot */
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--sage);
+  box-shadow:0 0 6px rgba(74,103,65,.5);
+  display:inline-block;margin-right:5px;
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Divider */
+.divider{
+  height:1px;background:var(--border);margin:36px 0;
+}
+
+/* My Inv tag */
+.my-tag{
+  background:rgba(184,147,90,.1);border:1px solid var(--border);
+  border-radius:4px;padding:2px 7px;
+  font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);
+}
+</style>
+</head>
+<body>
+
+<!-- BG Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Toast -->
+<div id="toast">✓</div>
+
+<!-- ═══════════════════════════════════════
+     DESKTOP SIDEBAR (left vertical navbar)
+════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <!-- Logo -->
+  <a href="#" class="sb-logo">
+    <div class="sb-logo-mark"></div>
+    <span class="sb-logo-text">Season<span>Rise</span> 📈</span>
+  </a>
+
+  <!-- Nav links -->
+  <nav class="sb-nav">
+    <a class="sb-item" href="#" onclick="navToast('Home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </a>
+    <a class="sb-item active" href="#">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Seasons
+    </a>
+    <a class="sb-item" href="#" onclick="navToast('Deposit')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Deposit
+    </a>
+    <a class="sb-item" href="#" onclick="navToast('Profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+    <a class="sb-item" href="#" onclick="navToast('Support')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Support
+    </a>
+
+    <div style="margin-top:auto;padding-top:20px;border-top:1px solid var(--border);margin-top:28px">
+      <div style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:8px;padding:0 4px">Season 4 Progress</div>
+      <div style="background:rgba(184,147,90,.1);border-radius:100px;height:4px;overflow:hidden">
+        <div style="width:46.7%;height:100%;background:var(--gold);border-radius:100px;box-shadow:0 0 6px rgba(184,147,90,.4)"></div>
+      </div>
+      <div style="font-size:.65rem;color:var(--text-sec);margin-top:5px;padding:0 2px">Day 42 of 90</div>
+    </div>
+  </nav>
+
+  <!-- User panel -->
+  <div class="sb-user">
+    <div class="sb-user-row">
+      <div class="sb-av">RK</div>
+      <div>
+        <div class="sb-uname">Rakib Kowshar</div>
+        <div class="sb-uid">@rakib.investor</div>
+      </div>
+    </div>
+    <div class="sb-balance">
+      <span class="sb-bal-lbl">Balance</span>
+      <span class="sb-bal-amt" id="sb-bal">$2,847.65</span>
+    </div>
+  </div>
+
+</aside>
+
+
+<!-- ═══════════════════════════════════════
+     MOBILE TOP NAVBAR
+════════════════════════════════════════ -->
+<nav id="topnav">
+  <div class="nav-inner">
+    <a href="#" class="logo-wrap">
+      <div class="logo-mark"></div>
+      <span class="logo-text">Season<span>Rise</span> 📈</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="display:flex;align-items:center;gap:6px;background:rgba(184,147,90,.07);border:1px solid var(--border);border-radius:100px;padding:4px 12px">
+        <span style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Bal</span>
+        <span style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--gold)" id="mob-bal">$2,847.65</span>
+      </div>
+      <div class="mob-av">RK</div>
+      <div class="ham" id="ham" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile slide menu -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#" onclick="closeMenu()">Home</a>
+  <a href="#" class="active" onclick="closeMenu()">Seasons ✓</a>
+  <a href="#" onclick="closeMenu()">Deposit</a>
+  <a href="#" onclick="closeMenu()">Profile</a>
+  <a href="#" onclick="closeMenu()">Support</a>
+  <div class="mob-menu-user">
+    <div class="mob-av">RK</div>
+    <div>
+      <div style="font-size:.8rem;font-weight:500;color:var(--ink)">Rakib Kowshar</div>
+      <div style="font-size:.68rem;color:var(--text-sec)">@rakib.investor</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════ -->
+<main class="main">
+<div class="inner">
+
+  <!-- ── PAGE TITLE ── -->
+  <div class="reveal" style="margin-bottom:32px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+    <div>
+      <span class="sec-label">Platform</span>
+      <h1 class="sec-title">Investment Seasons</h1>
+      <p style="font-size:.85rem;color:var(--text-sec);font-weight:300;margin-top:8px;line-height:1.7;max-width:480px">
+        Join active seasons and grow your capital through structured, time-bound investment cycles with transparent returns.
+      </p>
+    </div>
+    <!-- Admin-only button (toggle with JS or hide) -->
+    <button class="btn-ghost" id="admin-btn" onclick="showToast('Admin panel coming soon.')" style="align-self:flex-end;display:none">
+      + Create Season
+    </button>
+  </div>
+
+  <!-- ── QUICK STATS BAR ── -->
+  <div class="reveal" style="transition-delay:.04s;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:36px">
+    <div style="background:var(--surface);padding:16px 18px;border-right:1px solid var(--border)">
+      <div style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Active Seasons</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--ink);line-height:1">3<span style="color:var(--gold)"></span></div>
+    </div>
+    <div style="background:var(--surface);padding:16px 18px;border-right:1px solid var(--border)">
+      <div style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">My Total Invested</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--gold);line-height:1" id="stat-invested">$2,174.65</div>
+    </div>
+    <div style="background:var(--surface);padding:16px 18px;border-right:1px solid var(--border)">
+      <div style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Avg. Season ROI</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--sage);line-height:1">+23.4%</div>
+    </div>
+    <div style="background:var(--surface);padding:16px 18px">
+      <div style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Total Profit</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--sage);line-height:1" id="stat-profit">+$673.00</div>
+    </div>
+  </div>
+
+  <!-- ── ACTIVE SEASONS ── -->
+  <div class="reveal" style="transition-delay:.08s;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div>
+      <span class="sec-label">Currently Running</span>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,3vw,1.7rem);font-weight:400;color:var(--ink)">Active Seasons</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--text-sec)">
+      <span class="live-dot"></span>3 seasons live
+    </div>
+  </div>
+
+  <div class="seasons-grid reveal" style="transition-delay:.12s" id="active-grid">
+    <!-- Cards injected by JS -->
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ── ALL SEASONS / HISTORY ── -->
+  <div class="reveal" style="transition-delay:.16s;margin-bottom:20px">
+    <span class="sec-label">Record</span>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,3vw,1.7rem);font-weight:400;color:var(--ink);margin-bottom:18px">All Seasons &amp; History</h2>
+
+    <!-- Tabs -->
+    <div class="tabs" id="tabs">
+      <button class="tab active" onclick="setTab('all',this)">All Seasons</button>
+      <button class="tab" onclick="setTab('active',this)">Active</button>
+      <button class="tab" onclick="setTab('completed',this)">Completed</button>
+      <button class="tab" onclick="setTab('mine',this)">My Investments</button>
+    </div>
+  </div>
+
+  <!-- History table -->
+  <div class="hist-wrap reveal" style="transition-delay:.2s">
+    <table class="htbl">
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Period</th>
+          <th>ROI</th>
+          <th>My Investment</th>
+          <th>My Profit / Loss</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="hist-tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+</main>
+
+
+<!-- ═══════════════════════════════════════
+     INVEST MODAL
+════════════════════════════════════════ -->
+<div class="overlay" id="investModal" onclick="backdropClose(event,'investModal')">
+  <div class="modal-box">
+
+    <div class="modal-hd">
+      <span class="modal-ttl" id="modal-title">Join Season</span>
+      <button class="modal-cls" onclick="closeModal('investModal')">✕</button>
+    </div>
+
+    <!-- Season info badge -->
+    <div class="modal-season-badge" id="modal-badge">
+      <div>
+        <div class="modal-season-name" id="modal-sname">Season 5</div>
+        <div style="font-size:.68rem;color:var(--text-sec);margin-top:2px" id="modal-period">May–Aug 2025</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;color:var(--sage)" id="modal-roi">24–32%</div>
+        <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Projected ROI</div>
+      </div>
+    </div>
+
+    <!-- Form (shown initially) -->
+    <div id="modal-form">
+      <div style="margin-bottom:14px">
+        <label class="fl" style="display:block;margin-bottom:6px">Investment Amount</label>
+        <div class="amount-input-wrap">
+          <input class="fi" type="number" id="amount-input" placeholder="Enter amount">
+          <span class="usdt">USDT</span>
+        </div>
+        <div class="modal-limits">
+          <span>Min: <strong id="modal-min" style="color:var(--ink)">$100</strong></span>
+          <span>Max: <strong id="modal-max" style="color:var(--ink)">$50,000</strong></span>
+        </div>
+      </div>
+
+      <!-- Fee note -->
+      <div style="background:rgba(74,103,65,.05);border:1px solid rgba(74,103,65,.14);border-radius:6px;padding:11px 13px;margin-bottom:18px">
+        <div style="font-size:.7rem;color:var(--text-sec);line-height:1.8;font-weight:300">
+          💡 Investment is locked for the season duration (90 days). Referrer earns <strong style="color:var(--gold)">5%</strong> of your withdrawal automatically.
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-ink" style="flex:1;min-width:130px;text-align:center" onclick="confirmInvest()">Confirm Investment</button>
+        <button class="btn-ghost" style="flex:1;min-width:100px;text-align:center" onclick="closeModal('investModal')">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Success state (hidden initially) -->
+    <div class="modal-success" id="modal-success">
+      <div style="font-size:2.2rem;margin-bottom:12px">✓</div>
+      <div class="big" id="success-amount">$500 Invested!</div>
+      <p>Your investment in <strong id="success-season">Season 5</strong> has been confirmed. You will receive your returns at the end of the 90-day cycle.</p>
+      <p style="margin-top:10px;font-size:.72rem;color:#b8b0a4;letter-spacing:.04em">Expected return: <strong style="color:var(--sage)" id="success-roi">24–32%</strong></p>
+      <button class="btn-ink" style="margin-top:22px;width:100%" onclick="closeModal('investModal')">Done</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     MOBILE BOTTOM NAV
+════════════════════════════════════════ -->
+<nav class="bot-nav">
+  <div class="ni" onclick="navToast('Home')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </div>
+  <div class="ni act">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Seasons
+  </div>
+  <div class="ni" onclick="navToast('Deposit')">
+    <div class="dep-btn">
+      <svg width="18" height="18" fill="none" stroke="#f6f1e9" stroke-width="2.5" viewBox="0 0 24 24">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </div>
+    Deposit
+  </div>
+  <div class="ni" onclick="navToast('Profile')">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profile
+  </div>
+  <div class="ni" onclick="navToast('Support')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Support
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ─── CANVAS BACKGROUND ─── */
+const cvs = document.getElementById('bg-canvas');
+const cx  = cvs.getContext('2d');
+let W, H, candles = [], waves = [];
+
+function setupCanvas() {
+  W = cvs.width  = window.innerWidth;
+  H = cvs.height = window.innerHeight;
+  buildScene();
+}
+function buildScene() {
+  const n = Math.max(6, Math.floor(W / 50));
+  candles = Array.from({ length: n }, (_, i) => ({
+    x: (i / n) * W + 12 + Math.random() * 18,
+    y: H * 0.18 + Math.random() * H * 0.6,
+    w: 8 + Math.random() * 9, h: 14 + Math.random() * 72,
+    wick: 6 + Math.random() * 22,
+    up: Math.random() > 0.42,
+    spd: 0.15 + Math.random() * 0.35,
+    ph: Math.random() * Math.PI * 2,
+  }));
+  const pts = Math.ceil(W / 36) + 2;
+  waves = [0,1,2,3].map(i => ({
+    pts: Array.from({ length: pts }, (_, j) => ({
+      x: j * 36, y: H * (0.14 + i * 0.22) + Math.random() * 44,
+    })),
+    spd: 0.1 + i * 0.04, ph: i * 1.4, amp: 13 + i * 8,
+    color: i % 2 === 0 ? 'rgba(74,103,65,' : 'rgba(184,147,90,',
+    opa:   i % 2 === 0 ? '0.72)' : '0.56)',
+  }));
+}
+let T = 0;
+function drawBg() {
+  cx.clearRect(0, 0, W, H); T += 0.011;
+  waves.forEach(w => {
+    cx.beginPath();
+    w.pts.forEach((p, j) => {
+      const y = p.y + Math.sin(T * w.spd + j * 0.3 + w.ph) * w.amp;
+      j === 0 ? cx.moveTo(p.x, y) : cx.lineTo(p.x, y);
+    });
+    cx.strokeStyle = w.color + w.opa; cx.lineWidth = 1; cx.stroke();
+  });
+  candles.forEach(c => {
+    const bob = Math.sin(T * c.spd + c.ph) * 7;
+    const x = c.x, y = c.y + bob;
+    cx.strokeStyle = 'rgba(28,28,28,.8)'; cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(x + c.w/2, y - c.wick); cx.lineTo(x + c.w/2, y + c.h + c.wick);
+    cx.stroke();
+    cx.fillStyle = c.up ? 'rgba(74,103,65,.88)' : 'rgba(184,147,90,.82)';
+    cx.fillRect(x, y, c.w, c.h); cx.strokeRect(x, y, c.w, c.h);
+  });
+  requestAnimationFrame(drawBg);
+}
+window.addEventListener('resize', setupCanvas);
+setupCanvas(); drawBg();
+
+/* ─── DATA ─── */
+const activeSeasons = [
+  {
+    id: 5, name: 'Season Five', status: 'open',
+    statusLabel: 'Now Open', statusClass: 'tag-open',
+    period: 'May – Aug 2025', endDate: new Date(Date.now() + 14*864e5 + 6*36e5),
+    roi: '24 – 32', min: 100, max: 50000,
+    pool: 80000000, poolFilled: 52000000,
+    joined: false, myAmount: 0,
+  },
+  {
+    id: 6, name: 'Season Six', status: 'ending',
+    statusLabel: 'Ending Soon', statusClass: 'tag-ending',
+    period: 'Jun – Sep 2025', endDate: new Date(Date.now() + 3*864e5 + 4*36e5),
+    roi: '20 – 28', min: 200, max: 30000,
+    pool: 50000000, poolFilled: 48500000,
+    joined: false, myAmount: 0,
+  },
+  {
+    id: 7, name: 'Season Seven', status: 'open',
+    statusLabel: 'Now Open', statusClass: 'tag-open',
+    period: 'Jul – Oct 2025', endDate: new Date(Date.now() + 22*864e5 + 10*36e5),
+    roi: '18 – 26', min: 100, max: 100000,
+    pool: 100000000, poolFilled: 18000000,
+    joined: false, myAmount: 0,
+  },
+];
+
+const historySeasons = [
+  { id:1, name:'Season One',   period:'Jan – Apr 2023', roi:'+18.2%', myInv:'$1,000', myPL:'+$182',  plSign:'+', status:'completed', mySeasonId:1 },
+  { id:2, name:'Season Two',   period:'Jun – Sep 2023', roi:'+23.7%', myInv:'$500',   myPL:'+$118',  plSign:'+', status:'completed', mySeasonId:1 },
+  { id:3, name:'Season Three', period:'Nov 2023 – Feb 2024', roi:'+28.4%', myInv:'$800',   myPL:'+$227',  plSign:'+', status:'completed', mySeasonId:1 },
+  { id:4, name:'Season Four',  period:'May – Aug 2024', roi:'+21.0%', myInv:'$674.65', myPL:'+$146', plSign:'+', status:'completed', mySeasonId:1 },
+  { id:5, name:'Season Five',  period:'May – Aug 2025', roi:'24 – 32% (est)', myInv:'—', myPL:'—', plSign:'0', status:'active', mySeasonId:null },
+  { id:6, name:'Season Six',   period:'Jun – Sep 2025', roi:'20 – 28% (est)', myInv:'—', myPL:'—', plSign:'0', status:'active', mySeasonId:null },
+  { id:7, name:'Season Seven', period:'Jul – Oct 2025', roi:'18 – 26% (est)', myInv:'—', myPL:'—', plSign:'0', status:'active', mySeasonId:null },
+];
+
+let currentTab = 'all';
+let currentInvestId = null;
+let userBalance = 2847.65;
+let totalInvested = 2174.65;
+let totalProfit = 673.00;
+
+/* ─── RENDER ACTIVE SEASON CARDS ─── */
+function fmt(n){ return '$' + (n>=1e6 ? (n/1e6).toFixed(1)+'M' : (n/1e3).toFixed(0)+'K'); }
+
+function renderActive() {
+  const grid = document.getElementById('active-grid');
+  grid.innerHTML = activeSeasons.map(s => {
+    const pct = Math.round(s.poolFilled / s.pool * 100);
+    return `
+    <div class="season-card" id="sc-${s.id}">
+      <div class="sc-head">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span class="sc-name">${s.name}</span>
+          <span class="tag ${s.statusClass}">${s.statusLabel}</span>
+        </div>
+        <div class="countdown-lbl">Entry window closes in</div>
+        <div class="countdown" id="cd-${s.id}">— loading —</div>
+      </div>
+
+      <div class="sc-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px">
+          <div>
+            <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:3px">Projected ROI</div>
+            <div class="roi-val">${s.roi}<span style="font-size:1rem;color:var(--text-sec)">%</span></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:3px">Period</div>
+            <div style="font-size:.82rem;color:var(--ink);font-weight:500">${s.period}</div>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Min. Entry</span>
+            <strong>$${s.min.toLocaleString()}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Max. Entry</span>
+            <strong>${fmt(s.max)}</strong>
+          </div>
+          <div class="detail-item" style="grid-column:span 2">
+            <span>Total Pool · ${pct}% filled</span>
+            <strong>${fmt(s.poolFilled)} / ${fmt(s.pool)}</strong>
+            <div class="pool-bar">
+              <div class="pool-fill" id="pf-${s.id}" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-foot">
+        ${s.joined
+          ? `<div style="display:flex;align-items:center;justify-content:space-between">
+               <span style="font-size:.75rem;color:var(--sage);font-weight:500">✓ Invested $${s.myAmount.toLocaleString()}</span>
+               <span class="tag tag-open" style="font-size:.6rem">Joined</span>
+             </div>`
+          : `<button class="btn-sage" style="width:100%;text-align:center" onclick="openInvest(${s.id})">Invest Now →</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+
+  // Animate pool bars after render
+  setTimeout(() => {
+    activeSeasons.forEach(s => {
+      const pct = Math.round(s.poolFilled / s.pool * 100);
+      const el = document.getElementById('pf-' + s.id);
+      if (el) el.style.width = pct + '%';
+    });
+  }, 200);
+}
+
+/* ─── COUNTDOWN TIMERS ─── */
+function pad(n){ return String(n).padStart(2,'0'); }
+function updateCountdowns() {
+  activeSeasons.forEach(s => {
+    const el = document.getElementById('cd-' + s.id);
+    if (!el) return;
+    const diff = s.endDate - Date.now();
+    if (diff <= 0) { el.innerHTML = '<span>Closed</span>'; return; }
+    const d = Math.floor(diff / 864e5);
+    const h = Math.floor((diff % 864e5) / 36e5);
+    const m = Math.floor((diff % 36e5) / 6e4);
+    const sec = Math.floor((diff % 6e4) / 1e3);
+    el.innerHTML = `<span>${d}</span>d <span>${pad(h)}</span>h <span>${pad(m)}</span>m <span>${pad(sec)}</span>s left to join`;
+  });
+}
+setInterval(updateCountdowns, 1000);
+updateCountdowns();
+
+/* ─── RENDER HISTORY TABLE ─── */
+function renderHistory(filter) {
+  let rows = historySeasons;
+  if (filter === 'active')    rows = historySeasons.filter(r => r.status === 'active');
+  if (filter === 'completed') rows = historySeasons.filter(r => r.status === 'completed');
+  if (filter === 'mine')      rows = historySeasons.filter(r => r.mySeasonId !== null);
+
+  document.getElementById('hist-tbody').innerHTML = rows.map(r => {
+    const roiClass = r.plSign === '+' ? 'c-pos' : r.plSign === '-' ? 'c-neg' : 'c-neu';
+    const statusTag = r.status === 'active'
+      ? '<span class="tag tag-open">Active</span>'
+      : '<span class="tag tag-done">Completed</span>';
+    const actionBtn = r.status === 'active'
+      ? `<button class="btn-sage" style="font-size:.7rem;padding:7px 14px;white-space:nowrap" onclick="openInvest(${r.id})">Invest Now</button>`
+      : `<span style="font-size:.72rem;color:var(--text-sec)">Closed</span>`;
+    const myInvDisplay = r.mySeasonId !== null ? `<span class="my-tag">mine</span> ${r.myInv}` : r.myInv;
+
+    return `
+      <tr>
+        <td>
+          <div class="td-sname">${r.name}</div>
+        </td>
+        <td><div class="td-period">${r.period}</div></td>
+        <td class="${roiClass}">${r.roi}</td>
+        <td>${myInvDisplay}</td>
+        <td class="${roiClass}">${r.myPL}</td>
+        <td>${statusTag}</td>
+        <td>${actionBtn}</td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-sec);font-size:.82rem">No records found.</td></tr>`;
+}
+
+/* ─── TABS ─── */
+function setTab(filter, el) {
+  currentTab = filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderHistory(filter);
+}
+
+/* ─── MOBILE MENU ─── */
+function toggleMenu() { document.getElementById('mobMenu').classList.toggle('open'); }
+function closeMenu()  { document.getElementById('mobMenu').classList.remove('open'); }
+
+/* ─── TOAST ─── */
+function showToast(msg, cls = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (cls ? ' ' + cls : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.className = ''; }, 3200);
+}
+function navToast(tab) { showToast('📌 Navigating to ' + tab + '…'); }
+
+/* ─── INVEST MODAL ─── */
+function openInvest(id) {
+  const s = activeSeasons.find(x => x.id === id);
+  if (!s) return;
+  currentInvestId = id;
+
+  // Reset
+  document.getElementById('modal-form').style.display = 'block';
+  document.getElementById('modal-success').style.display = 'none';
+  document.getElementById('amount-input').value = '';
+
+  // Populate
+  document.getElementById('modal-title').textContent = 'Join ' + s.name;
+  document.getElementById('modal-sname').textContent = s.name;
+  document.getElementById('modal-period').textContent = s.period;
+  document.getElementById('modal-roi').textContent = s.roi + '%';
+  document.getElementById('modal-min').textContent = '$' + s.min.toLocaleString();
+  document.getElementById('modal-max').textContent = '$' + s.max.toLocaleString();
+  document.getElementById('amount-input').min = s.min;
+  document.getElementById('amount-input').max = s.max;
+  document.getElementById('amount-input').placeholder = 'Min $' + s.min + ' · Max $' + s.max.toLocaleString();
+
+  openModal('investModal');
+}
+
+function confirmInvest() {
+  const s = activeSeasons.find(x => x.id === currentInvestId);
+  if (!s) return;
+  const amt = parseFloat(document.getElementById('amount-input').value);
+
+  if (!amt || isNaN(amt)) {
+    showToast('⚠ Please enter an amount.');
+    document.getElementById('amount-input').focus();
+    return;
+  }
+  if (amt < s.min) {
+    showToast(`⚠ Minimum investment is $${s.min.toLocaleString()}.`);
+    return;
+  }
+  if (amt > s.max) {
+    showToast(`⚠ Maximum investment is $${s.max.toLocaleString()}.`);
+    return;
+  }
+  if (amt > userBalance) {
+    showToast('⚠ Insufficient balance.');
+    return;
+  }
+
+  // Update fake state
+  s.joined = true;
+  s.myAmount = amt;
+  s.poolFilled = Math.min(s.pool, s.poolFilled + amt);
+  userBalance -= amt;
+  totalInvested += amt;
+
+  // Update UI numbers
+  const balStr = '$' + userBalance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  document.getElementById('sb-bal').textContent = balStr;
+  document.getElementById('mob-bal').textContent = balStr;
+  document.getElementById('stat-invested').textContent = '$' + totalInvested.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  // Update history row
+  const hr = historySeasons.find(x => x.id === currentInvestId);
+  if (hr) {
+    hr.myInv = '$' + amt.toLocaleString();
+    hr.mySeasonId = 1;
+  }
+
+  // Show success
+  document.getElementById('modal-form').style.display = 'none';
+  document.getElementById('modal-success').style.display = 'block';
+  document.getElementById('success-amount').textContent = '$' + amt.toLocaleString() + ' Invested!';
+  document.getElementById('success-season').textContent = s.name;
+  document.getElementById('success-roi').textContent = s.roi + '%';
+
+  // Re-render card
+  renderActive();
+  renderHistory(currentTab);
+
+  showToast('✓ Investment confirmed!', 'ok');
+}
+
+/* ─── MODAL HELPERS ─── */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+function backdropClose(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+/* ─── SCROLL REVEAL ─── */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ─── INIT ─── */
+renderActive();
+renderHistory('all');
+</script>
+</body>
+</html>

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Admin Settings</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══ VaultX Quiet Luxury Palette ══ */
+:root {
+  --ink:#1c1c1c; --cream:#f6f1e9; --parchment:#ede7da;
+  --gold:#b8935a; --gold-l:#d4aa72; --gold-d:#9a7a47;
+  --sage:#4a6741; --sage-l:#6a8c60; --charcoal:#2e2e2e;
+  --surface:#faf7f2; --border:rgba(184,147,90,0.18);
+  --border-h:rgba(184,147,90,0.35); --text-sec:#6b6459;
+  --error:#9b3a3a; --radius:5px; --sb-w:240px; --hdr-h:62px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");opacity:.38}
+#bg-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.04}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sb-w);background:rgba(250,247,242,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:600;transition:transform .3s cubic-bezier(.16,1,.3,1);overflow-y:auto}
+@media(max-width:1023px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}}
+.sb-top{padding:20px 18px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sb-mark{width:30px;height:30px;background:var(--ink);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0}
+.sb-mark::after{content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:13px;height:1.5px;background:var(--gold);border-radius:2px;box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream)}
+.sb-logo{font-family:'Cormorant Garamond',serif;font-size:1.18rem;font-weight:600;color:var(--ink);letter-spacing:.04em;line-height:1}
+.sb-logo span{color:var(--gold)}
+.sb-badge{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:rgba(184,147,90,.1);border:1px solid var(--border);border-radius:100px;padding:2px 7px;margin-top:3px;display:inline-block}
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.sb-sec{font-size:.57rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-sec);padding:10px 10px 4px;display:block}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);text-decoration:none;color:var(--charcoal);font-size:.78rem;letter-spacing:.04em;transition:all .2s;cursor:pointer;border:1px solid transparent}
+.sb-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8}
+.sb-item:hover{background:rgba(184,147,90,.07);color:var(--gold);border-color:var(--border)}
+.sb-item.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.sb-item.active svg{stroke:var(--gold)}
+.sb-cnt{margin-left:auto;background:var(--gold);color:var(--cream);font-size:.57rem;font-weight:600;padding:2px 7px;border-radius:100px;min-width:18px;text-align:center}
+.sb-item.active .sb-cnt{background:rgba(255,255,255,.18);color:var(--gold-l)}
+.sb-bottom{padding:14px 10px;border-top:1px solid var(--border);flex-shrink:0}
+.sb-user{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;transition:background .2s}
+.sb-user:hover{background:rgba(184,147,90,.06)}
+.sb-av{width:32px;height:32px;border-radius:50%;background:var(--parchment);box-shadow:0 0 0 2px var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0}
+.sb-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-role{font-size:.62rem;color:var(--text-sec)}
+.sb-ov{display:none;position:fixed;inset:0;z-index:350;background:rgba(28,28,28,.45);backdrop-filter:blur(4px)}
+.sb-ov.show{display:block}
+
+/* ── TOP BAR ── */
+.topbar{position:sticky;top:0;z-index:300;background:rgba(246,241,233,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 20px;height:var(--hdr-h);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ham{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:3px;flex-shrink:0}
+.ham span{display:block;width:19px;height:1.5px;background:var(--ink);transition:all .3s}
+@media(min-width:1024px){.ham{display:none}}
+.back-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(184,147,90,.08);border:1px solid var(--border);border-radius:100px;padding:5px 13px 5px 10px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--charcoal);cursor:pointer;text-decoration:none;transition:all .22s;flex-shrink:0}
+.back-pill svg{width:13px;height:13px;stroke:var(--gold);stroke-width:2;fill:none;flex-shrink:0}
+.back-pill:hover{border-color:var(--gold);color:var(--gold)}
+.hdr-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.notif-btn{width:34px;height:34px;background:rgba(184,147,90,.07);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;position:relative}
+.notif-btn:hover{border-color:var(--gold)}
+.notif-btn svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;stroke-width:1.8}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:1.5px solid var(--cream)}
+.hdr-av{width:32px;height:32px;border-radius:50%;background:var(--parchment);box-shadow:0 0 0 2px var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0}
+.hdr-ui{display:none}
+@media(min-width:480px){.hdr-ui{display:block}.hdr-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}.hdr-role{font-size:.62rem;color:var(--text-sec)}}
+.btn-logout{padding:6px 14px;background:transparent;border:1px solid var(--border);color:var(--text-sec);font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .22s}
+.btn-logout:hover{border-color:var(--error);color:var(--error)}
+
+/* ── LAYOUT ── */
+.main-wrap{display:flex;min-height:100vh;flex-direction:column}
+@media(min-width:1024px){.main-wrap{margin-left:var(--sb-w)}}
+.content{flex:1;padding:24px 18px 60px}
+@media(min-width:768px){.content{padding:28px 28px 60px}}
+.inner{max-width:1100px}
+
+/* ── SHARED ── */
+.sec-label{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3.5vw,2rem);font-weight:400;line-height:1.15;color:var(--ink)}
+.sec-sub{font-size:.79rem;color:var(--text-sec);font-weight:300;margin-top:4px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);display:inline-block;margin-right:4px;animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden;transition:border-color .3s}
+.card::before{content:'';position:absolute;top:0;left:0;width:2px;height:0;background:var(--gold);transition:height .4s}
+.card:hover{border-color:rgba(184,147,90,.3)}
+.card:hover::before{height:100%}
+.card-p{padding:24px}
+@media(min-width:640px){.card-p{padding:28px 30px}}
+
+/* Form */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec)}
+.fi{padding:11px 14px;background:var(--cream);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--ink);border-radius:var(--radius);outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.07)}
+.fi::placeholder{color:#bbb4ac}
+.fi-wrap{position:relative}
+.fi-sfx{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-sec);pointer-events:none}
+.fi-pfx{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:.8rem;color:var(--text-sec);pointer-events:none}
+.fi-pfx-in{padding-left:32px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:580px){.form-grid{grid-template-columns:1fr 1fr}}
+.f-full{grid-column:span 1}
+@media(min-width:580px){.f-full{grid-column:span 2}}
+.fi-hint{font-size:.67rem;color:var(--text-sec);margin-top:3px;line-height:1.5}
+.fi-hint strong{color:var(--gold)}
+.fi-error{font-size:.67rem;color:var(--error);margin-top:3px;display:none}
+.fi.invalid{border-color:var(--error);box-shadow:0 0 0 3px rgba(155,58,58,.07)}
+.fi.valid{border-color:rgba(74,103,65,.4);box-shadow:0 0 0 3px rgba(74,103,65,.05)}
+
+/* Buttons */
+.btn-ink{padding:11px 28px;background:var(--ink);color:var(--cream);border:1px solid var(--ink);font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .3s;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px}
+.btn-ink::after{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease;z-index:0}
+.btn-ink span,.btn-ink svg{position:relative;z-index:1}
+.btn-ink:hover{border-color:var(--gold)}
+.btn-ink:hover::after{transform:scaleX(1)}
+.btn-ink:active{transform:scale(.97)}
+.btn-ink:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-ink:disabled::after{display:none}
+.btn-ghost{padding:11px 24px;background:transparent;color:var(--charcoal);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .22s;display:inline-flex;align-items:center;gap:7px}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-ghost:active{transform:scale(.97)}
+
+/* Toast */
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-90px);background:rgba(28,28,28,.97);border:1px solid rgba(184,147,90,.3);border-radius:10px;padding:11px 24px;z-index:9000;color:var(--gold);font-size:.75rem;letter-spacing:.06em;box-shadow:0 8px 28px rgba(0,0,0,.15);transition:transform .4s cubic-bezier(.16,1,.3,1);white-space:nowrap;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(74,103,65,.4);color:var(--sage-l,#6a8c60)}
+#toast.err{border-color:rgba(155,58,58,.4);color:#c97070}
+
+/* Live preview */
+.preview-card{background:var(--ink);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:28px;position:relative;overflow:hidden}
+.preview-card::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(184,147,90,.08) 0%,transparent 70%);top:-60px;right:-40px;pointer-events:none}
+.preview-card::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(74,103,65,.06) 0%,transparent 70%);bottom:-50px;left:-30px;pointer-events:none}
+.prev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+@media(min-width:640px){.prev-grid{grid-template-columns:repeat(3,1fr)}}
+
+.prev-cell{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:16px 14px;position:relative;overflow:hidden;transition:background .2s}
+.prev-cell:hover{background:rgba(255,255,255,.07)}
+.prev-cell::before{content:'';position:absolute;top:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(184,147,90,.2),transparent)}
+.prev-val{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;color:var(--cream);line-height:1;margin-bottom:5px;transition:all .3s}
+.prev-val.updated{color:var(--gold-l);animation:flash .6s ease}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.5}}
+.prev-lbl{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,234,216,.4)}
+.prev-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(184,147,90,.15);border:1px solid rgba(184,147,90,.25);border-radius:100px;padding:3px 10px;font-size:.66rem;letter-spacing:.08em;color:var(--gold-l);margin-top:4px}
+
+/* Ticker scroll preview */
+.ticker-wrap{overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:10px 0;margin-top:16px}
+.ticker-inner{display:flex;gap:40px;animation:scroll 18s linear infinite;width:max-content}
+.ticker-inner:hover{animation-play-state:paused}
+.tick-item{display:flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(240,234,216,.6);white-space:nowrap}
+.tick-item strong{color:var(--gold-l)}
+.tick-sep{width:4px;height:4px;border-radius:50%;background:rgba(184,147,90,.35);flex-shrink:0}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* Section headings inside cards */
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:400;color:var(--ink);margin-bottom:4px}
+.card-sub{font-size:.74rem;color:var(--text-sec);font-weight:300;margin-bottom:22px;line-height:1.6}
+
+/* Last saved */
+.last-saved{font-size:.69rem;color:var(--text-sec);letter-spacing:.04em}
+.last-saved strong{color:var(--gold)}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.reveal.vis{opacity:1;transform:none}
+
+/* Settings section tabs (optional visual grouping) */
+.settings-tab-row{display:flex;border-bottom:1px solid var(--border);margin-bottom:24px;overflow-x:auto;gap:0}
+.stab{padding:9px 18px;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;color:var(--text-sec);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;background:transparent;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif}
+.stab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.stab:hover{color:var(--gold)}
+.stab-pane{display:none}
+.stab-pane.active{display:block}
+
+/* Pool bar */
+.pool-bar{height:4px;background:rgba(184,147,90,.12);border-radius:100px;overflow:hidden;margin-top:6px}
+.pool-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:100px;transition:width 1s ease}
+
+/* Toggle switch */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--cream);border:1px solid var(--border);border-radius:var(--radius)}
+.toggle-info strong{display:block;font-size:.82rem;font-weight:500;color:var(--ink);margin-bottom:2px}
+.toggle-info span{font-size:.72rem;color:var(--text-sec)}
+.toggle-track{width:38px;height:21px;background:var(--gold);border-radius:100px;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.toggle-track.off{background:rgba(28,28,28,.15)}
+.toggle-knob{width:15px;height:15px;background:white;border-radius:50%;position:absolute;top:3px;right:3px;transition:all .25s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle-track.off .toggle-knob{right:auto;left:3px}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="toast">✓</div>
+<div class="sb-ov" id="sb-ov" onclick="closeSB()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <div class="sb-mark"></div>
+    <div>
+      <div class="sb-logo">Season<span>Rise</span> 📈</div>
+      <span class="sb-badge">Admin Panel</span>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <span class="sb-sec">Main</span>
+
+    <a class="sb-item" href="seasonrise-admin.html">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+
+    <a class="sb-item" href="#" onclick="toast('User Management — coming soon.')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      User Management
+    </a>
+
+    <a class="sb-item" href="#" onclick="toast('Season Management — coming soon.')">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Season Management
+    </a>
+
+    <span class="sb-sec">Finance</span>
+
+    <a class="sb-item" href="seasonrise-withdrawals.html">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Withdrawals
+      <span class="sb-cnt">5</span>
+    </a>
+
+    <a class="sb-item" href="seasonrise-deposits.html">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Deposits
+      <span class="sb-cnt">6</span>
+    </a>
+
+    <a class="sb-item" href="#" onclick="toast('Transaction History — coming soon.')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Transactions
+    </a>
+
+    <span class="sb-sec">System</span>
+
+    <a class="sb-item active">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-av">AD</div>
+      <div>
+        <div class="sb-uname">Admin User</div>
+        <div class="sb-role">Super Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main-wrap">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="ham" onclick="openSB()">
+      <span></span><span></span><span></span>
+    </div>
+
+    <a class="back-pill" href="seasonrise-admin.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Dashboard
+    </a>
+
+    <div style="flex:1;min-width:0"></div>
+
+    <div class="hdr-r">
+      <div class="notif-btn" onclick="toast('3 new notifications')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="hdr-av">AD</div>
+      <div class="hdr-ui">
+        <div class="hdr-uname">Admin User</div>
+        <div class="hdr-role">Super Administrator</div>
+      </div>
+      <button class="btn-logout" onclick="toast('Logging out…')">Logout</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="inner">
+
+      <!-- PAGE HEADER -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px" class="reveal">
+        <div>
+          <span class="sec-label">Admin · System</span>
+          <h1 class="sec-title">Platform Settings</h1>
+          <p class="sec-sub">
+            <span class="live-dot"></span>
+            Manage homepage statistics and platform configuration
+          </p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;align-self:flex-end">
+          <span class="last-saved" id="last-saved-lbl">Last saved: <strong>Never</strong></span>
+          <button class="btn-ghost" onclick="resetDefaults()" style="padding:8px 16px;font-size:.7rem">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- SETTINGS TABS -->
+      <div class="settings-tab-row reveal" style="transition-delay:.04s" id="settings-tabs">
+        <button class="stab active" onclick="switchTab('homepage',this)">Homepage Stats</button>
+        <button class="stab" onclick="switchTab('display',this)">Display Options</button>
+        <button class="stab" onclick="switchTab('platform',this)">Platform Info</button>
+      </div>
+
+      <!-- ═══ TAB: HOMEPAGE STATS ═══ -->
+      <div class="stab-pane active" id="tab-homepage">
+
+        <div style="display:grid;grid-template-columns:1fr;gap:20px">
+          <!-- Main form on left / preview on right (desktop) -->
+          <div style="display:grid;grid-template-columns:1fr;gap:20px" id="form-preview-grid">
+
+            <!-- ── STATISTICS FORM ── -->
+            <div class="card reveal" style="transition-delay:.06s">
+              <div class="card-p">
+                <div class="card-title">Homepage Statistics</div>
+                <div class="card-sub">These values appear in the live stats ticker and hero section of your public homepage. Changes take effect immediately after saving.</div>
+
+                <form id="stats-form" onsubmit="saveStats(event)" novalidate>
+                  <div class="form-grid">
+
+                    <!-- Running Season -->
+                    <div class="fg">
+                      <label class="fl" for="f-season">Running Season Number</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="text" id="f-season" value="Season 4"
+                          placeholder="e.g. Season 4" oninput="liveUpdate()">
+                        <span class="fi-sfx">Current</span>
+                      </div>
+                      <span class="fi-hint">Displayed as the currently active investment season.</span>
+                    </div>
+
+                    <!-- Total Investors -->
+                    <div class="fg">
+                      <label class="fl" for="f-investors">Total Number of Investors</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="number" id="f-investors" value="50000"
+                          min="0" placeholder="50000" oninput="liveUpdate()">
+                        <span class="fi-sfx">Users</span>
+                      </div>
+                      <span class="fi-hint">Shows as <strong id="h-investors">50,000+</strong> on homepage.</span>
+                    </div>
+
+                    <!-- Last Season Number -->
+                    <div class="fg">
+                      <label class="fl" for="f-last-season">Last Season Number</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="text" id="f-last-season" value="Season 3"
+                          placeholder="e.g. Season 3" oninput="liveUpdate()">
+                      </div>
+                      <span class="fi-hint">The most recently completed investment season.</span>
+                    </div>
+
+                    <!-- Last Season ROI -->
+                    <div class="fg">
+                      <label class="fl" for="f-last-roi">Last Season ROI</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="text" id="f-last-roi" value="+28.4%"
+                          placeholder="e.g. +28.4% or -5%" oninput="liveUpdate()">
+                      </div>
+                      <span class="fi-hint">Prefix with + or − for positive/negative ROI.</span>
+                      <span class="fi-error" id="err-roi">Format must include % symbol.</span>
+                    </div>
+
+                    <!-- Total USDT Paid Out -->
+                    <div class="fg">
+                      <label class="fl" for="f-paid-out">All Time Total USDT Paid Out</label>
+                      <div class="fi-wrap">
+                        <span class="fi-pfx">$</span>
+                        <input class="fi fi-pfx-in" type="number" id="f-paid-out" value="4200000"
+                          min="0" step="1000" placeholder="4200000" oninput="liveUpdate()">
+                        <span class="fi-sfx">USDT</span>
+                      </div>
+                      <span class="fi-hint">Shows as <strong id="h-paid">$4.2M+</strong> on homepage.</span>
+                    </div>
+
+                    <!-- Total USDT Invested -->
+                    <div class="fg">
+                      <label class="fl" for="f-invested">Total USDT Invested</label>
+                      <div class="fi-wrap">
+                        <span class="fi-pfx">$</span>
+                        <input class="fi fi-pfx-in" type="number" id="f-invested" value="104200000"
+                          min="0" step="100000" placeholder="104200000" oninput="liveUpdate()">
+                        <span class="fi-sfx">USDT</span>
+                      </div>
+                      <span class="fi-hint">Shows as <strong id="h-invested">$104.2M+</strong> on homepage.</span>
+                    </div>
+
+                    <!-- Avg ROI -->
+                    <div class="fg">
+                      <label class="fl" for="f-avg-roi">Average Season ROI</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="text" id="f-avg-roi" value="+23.4%"
+                          placeholder="e.g. +23.4%" oninput="liveUpdate()">
+                      </div>
+                      <span class="fi-hint">Average return across all completed seasons.</span>
+                    </div>
+
+                    <!-- Payout Rate -->
+                    <div class="fg">
+                      <label class="fl" for="f-payout-rate">On-Time Payout Rate</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="text" id="f-payout-rate" value="99.8%"
+                          placeholder="e.g. 99.8%" oninput="liveUpdate()">
+                      </div>
+                      <span class="fi-hint">Percentage of withdrawals processed on time.</span>
+                    </div>
+
+                    <!-- Total Seasons Run -->
+                    <div class="fg">
+                      <label class="fl" for="f-total-seasons">Total Seasons Completed</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="number" id="f-total-seasons" value="3"
+                          min="0" placeholder="3" oninput="liveUpdate()">
+                        <span class="fi-sfx">Seasons</span>
+                      </div>
+                      <span class="fi-hint">Number of fully closed/completed seasons.</span>
+                    </div>
+
+                    <!-- Referral Rate -->
+                    <div class="fg">
+                      <label class="fl" for="f-ref-rate">Referral Commission Rate</label>
+                      <div class="fi-wrap">
+                        <input class="fi" type="text" id="f-ref-rate" value="5%"
+                          placeholder="e.g. 5%" oninput="liveUpdate()">
+                        <span class="fi-sfx">Per Withdrawal</span>
+                      </div>
+                      <span class="fi-hint">Displayed in the referral section of the homepage.</span>
+                    </div>
+
+                  </div><!-- /form-grid -->
+
+                  <!-- Action row -->
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:22px;border-top:1px solid var(--border)">
+                    <button type="submit" class="btn-ink" id="save-btn">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span id="save-btn-txt">Save Changes</span>
+                    </button>
+                    <button type="button" class="btn-ghost" onclick="resetDefaults()">
+                      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+                      Reset to Default
+                    </button>
+                    <span class="last-saved" id="form-saved-lbl" style="margin-left:auto"></span>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+
+          </div><!-- /form-preview-grid -->
+
+          <!-- ── LIVE PREVIEW ── -->
+          <div class="reveal" style="transition-delay:.1s">
+            <div style="margin-bottom:14px">
+              <span class="sec-label">Live Preview</span>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ink)">Homepage Appearance</div>
+              <div style="font-size:.72rem;color:var(--text-sec);margin-top:3px">Updates in real-time as you edit the form above.</div>
+            </div>
+
+            <div class="preview-card">
+              <!-- Ticker -->
+              <div style="margin-bottom:20px">
+                <div style="font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(240,234,216,.35);margin-bottom:8px">Stats Ticker Preview</div>
+                <div class="ticker-wrap">
+                  <div class="ticker-inner" id="ticker-inner">
+                    <!-- Injected by JS -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats grid -->
+              <div style="font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(240,234,216,.35);margin-bottom:10px">Stats Cards Preview</div>
+              <div class="prev-grid" id="prev-grid">
+                <!-- Injected by JS -->
+              </div>
+
+              <!-- Hero text preview -->
+              <div style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07)">
+                <div style="font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(240,234,216,.35);margin-bottom:10px">Season Badge Preview</div>
+                <div id="prev-badge" class="prev-badge">
+                  <span class="live-dot" style="background:var(--gold-l)"></span>
+                  <span id="pb-text">Season 4 Now Open — Limited Slots</span>
+                </div>
+                <div style="margin-top:12px;font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;color:var(--cream);line-height:1.2">
+                  Where Capital Meets<br><em style="color:var(--gold-l)">Discipline</em>
+                </div>
+                <div style="font-size:.76rem;color:rgba(240,234,216,.5);margin-top:8px;font-weight:300;line-height:1.7">
+                  Structured investment seasons · Transparent ROI · Referral commission: <strong id="prev-ref" style="color:var(--gold-l)">5%</strong>
+                </div>
+              </div>
+
+              <!-- ROI banner -->
+              <div style="margin-top:16px;padding:12px 16px;background:rgba(184,147,90,.08);border:1px solid rgba(184,147,90,.18);border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                <div>
+                  <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,234,216,.35);margin-bottom:3px">Last Season ROI</div>
+                  <div id="prev-roi" style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold-l);font-weight:300">+28.4%</div>
+                </div>
+                <div>
+                  <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,234,216,.35);margin-bottom:3px">Avg Season ROI</div>
+                  <div id="prev-avg-roi" style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--sage-l);font-weight:300">+23.4%</div>
+                </div>
+                <div>
+                  <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,234,216,.35);margin-bottom:3px">Payout Rate</div>
+                  <div id="prev-payout" style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--cream);font-weight:300">99.8%</div>
+                </div>
+              </div>
+
+            </div>
+          </div><!-- /preview -->
+
+        </div>
+      </div><!-- /tab-homepage -->
+
+      <!-- ═══ TAB: DISPLAY OPTIONS ═══ -->
+      <div class="stab-pane" id="tab-display">
+        <div class="card reveal">
+          <div class="card-p">
+            <div class="card-title">Display Options</div>
+            <div class="card-sub">Control which sections and elements are visible on the public homepage.</div>
+
+            <div style="display:flex;flex-direction:column;gap:10px">
+
+              <div class="toggle-wrap">
+                <div class="toggle-info">
+                  <strong>Show Stats Ticker</strong>
+                  <span>Scrolling statistics banner below the hero section</span>
+                </div>
+                <div class="toggle-track" id="tg-ticker" onclick="toggleSwitch('tg-ticker')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+              <div class="toggle-wrap">
+                <div class="toggle-info">
+                  <strong>Show Season 4 Open Badge</strong>
+                  <span>"Season 4 Now Open — Limited Slots" announcement badge</span>
+                </div>
+                <div class="toggle-track" id="tg-badge" onclick="toggleSwitch('tg-badge')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+              <div class="toggle-wrap">
+                <div class="toggle-info">
+                  <strong>Show Referral Section</strong>
+                  <span>Earn 5% commission referral section on homepage</span>
+                </div>
+                <div class="toggle-track" id="tg-referral" onclick="toggleSwitch('tg-referral')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+              <div class="toggle-wrap">
+                <div class="toggle-info">
+                  <strong>Show Testimonials</strong>
+                  <span>Display user testimonials section on homepage</span>
+                </div>
+                <div class="toggle-track" id="tg-testi" onclick="toggleSwitch('tg-testi')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+              <div class="toggle-wrap">
+                <div class="toggle-info">
+                  <strong>Maintenance Mode</strong>
+                  <span>Show maintenance page to all non-admin visitors</span>
+                </div>
+                <div class="toggle-track off" id="tg-maintenance" onclick="toggleSwitch('tg-maintenance')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+              <div class="toggle-wrap">
+                <div class="toggle-info">
+                  <strong>Allow New Registrations</strong>
+                  <span>Enable or disable new user sign-ups platform-wide</span>
+                </div>
+                <div class="toggle-track" id="tg-reg" onclick="toggleSwitch('tg-reg')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+            </div>
+
+            <div style="margin-top:22px;padding-top:22px;border-top:1px solid var(--border);display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn-ink" onclick="saveDisplayOptions()">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Save Display Settings</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-display -->
+
+      <!-- ═══ TAB: PLATFORM INFO ═══ -->
+      <div class="stab-pane" id="tab-platform">
+        <div class="card reveal">
+          <div class="card-p">
+            <div class="card-title">Platform Information</div>
+            <div class="card-sub">Update the platform's public-facing contact details, links, and branding text.</div>
+
+            <div class="form-grid">
+              <div class="fg">
+                <label class="fl" for="p-name">Platform Name</label>
+                <input class="fi" type="text" id="p-name" value="SeasonRise" placeholder="SeasonRise">
+              </div>
+              <div class="fg">
+                <label class="fl" for="p-tagline">Tagline</label>
+                <input class="fi" type="text" id="p-tagline" value="Where Capital Meets Discipline" placeholder="Platform tagline">
+              </div>
+              <div class="fg">
+                <label class="fl" for="p-email">Support Email</label>
+                <input class="fi" type="email" id="p-email" value="support@seasonrise.io" placeholder="support@example.com">
+              </div>
+              <div class="fg">
+                <label class="fl" for="p-telegram">Telegram Channel</label>
+                <div class="fi-wrap">
+                  <span class="fi-pfx" style="font-size:.72rem">@</span>
+                  <input class="fi fi-pfx-in" type="text" id="p-telegram" value="SeasonRiseOfficial" placeholder="YourChannel">
+                </div>
+              </div>
+              <div class="fg">
+                <label class="fl" for="p-hq">Headquarters</label>
+                <input class="fi" type="text" id="p-hq" value="Dhaka, Bangladesh" placeholder="City, Country">
+              </div>
+              <div class="fg">
+                <label class="fl" for="p-year">Founded Year</label>
+                <input class="fi" type="number" id="p-year" value="2023" min="2020" max="2030" placeholder="2023">
+              </div>
+              <div class="fg f-full">
+                <label class="fl" for="p-desc">Platform Description</label>
+                <textarea class="fi" id="p-desc" rows="3" style="resize:vertical;min-height:80px" placeholder="Brief platform description…">A structured investment platform operating through defined seasonal cycles with full transparency and consistent returns since 2023.</textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:22px;padding-top:22px;border-top:1px solid var(--border);display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn-ink" onclick="savePlatformInfo()">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Save Platform Info</span>
+              </button>
+              <button class="btn-ghost" onclick="toast('Preview opened in new tab.')">Preview Homepage</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-platform -->
+
+    </div><!-- /inner -->
+  </div><!-- /content -->
+</div><!-- /main-wrap -->
+
+<script>
+'use strict';
+
+/* ── BG CANVAS ── */
+const cvs=document.getElementById('bg-canvas'),cx=cvs.getContext('2d');
+let W,H,candles=[],waves=[];
+function setupBg(){
+  W=cvs.width=window.innerWidth;H=cvs.height=window.innerHeight;
+  const n=Math.max(5,Math.floor(W/52));
+  candles=Array.from({length:n},(_,i)=>({
+    x:(i/n)*W+10+Math.random()*18,y:H*.12+Math.random()*H*.74,
+    w:8+Math.random()*9,h:14+Math.random()*70,wick:6+Math.random()*22,
+    up:Math.random()>.42,spd:.15+Math.random()*.35,ph:Math.random()*Math.PI*2}));
+  const pts=Math.ceil(W/36)+2;
+  waves=[0,1,2,3].map(i=>({
+    pts:Array.from({length:pts},(_,j)=>({x:j*36,y:H*(.1+i*.24)+Math.random()*44})),
+    spd:.1+i*.04,ph:i*1.4,amp:13+i*8,
+    col:i%2===0?'rgba(74,103,65,':'rgba(184,147,90,',
+    opa:i%2===0?'.7)':'.55)'}));}
+let T=0;
+(function draw(){
+  cx.clearRect(0,0,W,H);T+=.011;
+  waves.forEach(w=>{cx.beginPath();w.pts.forEach((p,j)=>{const y=p.y+Math.sin(T*w.spd+j*.3+w.ph)*w.amp;j===0?cx.moveTo(p.x,y):cx.lineTo(p.x,y)});cx.strokeStyle=w.col+w.opa;cx.lineWidth=1;cx.stroke()});
+  candles.forEach(c=>{const b=Math.sin(T*c.spd+c.ph)*7,x=c.x,y=c.y+b;cx.strokeStyle='rgba(28,28,28,.8)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x+c.w/2,y-c.wick);cx.lineTo(x+c.w/2,y+c.h+c.wick);cx.stroke();cx.fillStyle=c.up?'rgba(74,103,65,.88)':'rgba(184,147,90,.82)';cx.fillRect(x,y,c.w,c.h);cx.strokeRect(x,y,c.w,c.h)});
+  requestAnimationFrame(draw);})();
+window.addEventListener('resize',setupBg);setupBg();
+
+/* ── REVEAL ── */
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis')})},{threshold:.06});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ── SIDEBAR ── */
+function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('sb-ov').classList.add('show');document.body.style.overflow='hidden'}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-ov').classList.remove('show');document.body.style.overflow=''}
+
+/* ── TOAST ── */
+function toast(msg,cls=''){const t=document.getElementById('toast');t.textContent=msg;t.className='show'+(cls?' '+cls:'');clearTimeout(t._t);t._t=setTimeout(()=>{t.className=''},3400)}
+
+/* ── TABS ── */
+function switchTab(tab,el){
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.stab-pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+/* ── NUMBER FORMATTING ── */
+function fmtLarge(n){
+  if(n>=1e9) return '$'+(n/1e9).toFixed(1)+'B+';
+  if(n>=1e6) return '$'+(n/1e6).toFixed(1)+'M+';
+  if(n>=1e3) return '$'+(n/1e3).toFixed(0)+'K+';
+  return '$'+n.toLocaleString();
+}
+function fmtNum(n){
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M+';
+  if(n>=1e3) return (n/1e3).toFixed(0)+'K+';
+  return n.toLocaleString()+'+';
+}
+
+/* ── LIVE UPDATE ── */
+function getVals(){
+  return {
+    season:    document.getElementById('f-season').value.trim()     || 'Season 4',
+    investors: parseInt(document.getElementById('f-investors').value)||50000,
+    lastSeason:document.getElementById('f-last-season').value.trim()||'Season 3',
+    lastROI:   document.getElementById('f-last-roi').value.trim()   || '+28.4%',
+    paidOut:   parseFloat(document.getElementById('f-paid-out').value)||4200000,
+    invested:  parseFloat(document.getElementById('f-invested').value)||104200000,
+    avgROI:    document.getElementById('f-avg-roi').value.trim()    || '+23.4%',
+    payoutRate:document.getElementById('f-payout-rate').value.trim()|| '99.8%',
+    totalSeasons:parseInt(document.getElementById('f-total-seasons').value)||3,
+    refRate:   document.getElementById('f-ref-rate').value.trim()   || '5%',
+  };
+}
+
+function liveUpdate(){
+  const v=getVals();
+
+  /* Update hints */
+  document.getElementById('h-investors').textContent = fmtNum(v.investors);
+  document.getElementById('h-paid').textContent      = fmtLarge(v.paidOut);
+  document.getElementById('h-invested').textContent  = fmtLarge(v.invested);
+
+  /* Preview grid */
+  const prevData=[
+    {val:fmtNum(v.investors),    lbl:'Active Investors'},
+    {val:fmtLarge(v.invested),   lbl:'USDT Invested'},
+    {val:v.lastROI,              lbl:v.lastSeason+' ROI'},
+    {val:fmtLarge(v.paidOut),    lbl:'Total Paid Out'},
+    {val:v.avgROI,               lbl:'Avg Season ROI'},
+    {val:v.payoutRate,           lbl:'On-Time Payouts'},
+  ];
+  document.getElementById('prev-grid').innerHTML=prevData.map(p=>`
+    <div class="prev-cell">
+      <div class="prev-val">${p.val}</div>
+      <div class="prev-lbl">${p.lbl}</div>
+    </div>`).join('');
+
+  /* Ticker */
+  const tickItems=[
+    `<strong>${fmtNum(v.investors)}</strong> Active Investors`,
+    `<strong>${fmtLarge(v.invested)}</strong> USDT Invested`,
+    `${v.lastSeason} ROI <strong>${v.lastROI}</strong>`,
+    `<strong>${fmtLarge(v.paidOut)}</strong> Paid Out`,
+    `Referral Rate <strong>${v.refRate}</strong>`,
+    `Avg ROI <strong>${v.avgROI}</strong>`,
+    `${v.season} <strong>Now Live</strong>`,
+  ];
+  const tickHTML=tickItems.map((t,i)=>`<div class="tick-item">${t}</div>${i<tickItems.length-1?'<div class="tick-sep"></div>':''}`).join('');
+  document.getElementById('ticker-inner').innerHTML=tickHTML+tickHTML; // duplicate for seamless loop
+
+  /* Hero badge */
+  document.getElementById('pb-text').textContent=`${v.season} Now Open — Limited Slots`;
+  document.getElementById('prev-ref').textContent=v.refRate;
+  document.getElementById('prev-roi').textContent=v.lastROI;
+  document.getElementById('prev-avg-roi').textContent=v.avgROI;
+  document.getElementById('prev-payout').textContent=v.payoutRate;
+
+  /* Validate ROI field */
+  const roiEl=document.getElementById('f-last-roi');
+  const roiErr=document.getElementById('err-roi');
+  if(v.lastROI && !v.lastROI.includes('%')){
+    roiEl.classList.add('invalid');roiErr.style.display='block';
+  } else {
+    roiEl.classList.remove('invalid');roiErr.style.display='none';
+    if(v.lastROI) roiEl.classList.add('valid');
+  }
+}
+
+/* ── SAVE STATS ── */
+function saveStats(e){
+  if(e)e.preventDefault();
+  const v=getVals();
+
+  /* Validate */
+  if(!v.lastROI.includes('%')){
+    toast('ROI field must include % symbol.','err');
+    document.getElementById('f-last-roi').focus();
+    return;
+  }
+
+  /* Simulate saving */
+  const btn=document.getElementById('save-btn');
+  const btnTxt=document.getElementById('save-btn-txt');
+  btn.disabled=true;btnTxt.textContent='Saving…';
+
+  setTimeout(()=>{
+    btn.disabled=false;btnTxt.textContent='Save Changes';
+    const now=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const lbl=`Saved at ${now}`;
+    document.getElementById('last-saved-lbl').innerHTML=`Last saved: <strong>${lbl}</strong>`;
+    document.getElementById('form-saved-lbl').innerHTML=`<span style="color:var(--sage);font-size:.68rem">✓ Saved at ${now}</span>`;
+    toast('✓ Homepage statistics updated successfully.','ok');
+
+    /* Flash all preview cells */
+    document.querySelectorAll('.prev-val').forEach(el=>{
+      el.classList.remove('updated');
+      void el.offsetWidth;
+      el.classList.add('updated');
+    });
+  },900);
+}
+
+/* ── RESET DEFAULTS ── */
+const DEFAULTS={
+  'f-season':'Season 4','f-investors':50000,'f-last-season':'Season 3',
+  'f-last-roi':'+28.4%','f-paid-out':4200000,'f-invested':104200000,
+  'f-avg-roi':'+23.4%','f-payout-rate':'99.8%','f-total-seasons':3,'f-ref-rate':'5%'
+};
+
+function resetDefaults(){
+  if(!confirm('Reset all homepage statistics to default values?'))return;
+  Object.entries(DEFAULTS).forEach(([id,val])=>{
+    const el=document.getElementById(id);
+    if(el){el.value=val;el.classList.remove('invalid','valid');}
+  });
+  document.getElementById('err-roi').style.display='none';
+  liveUpdate();
+  document.getElementById('form-saved-lbl').textContent='';
+  toast('Statistics reset to default values.');
+}
+
+/* ── DISPLAY OPTIONS SAVE ── */
+function saveDisplayOptions(){
+  const toggles=['tg-ticker','tg-badge','tg-referral','tg-testi','tg-maintenance','tg-reg'];
+  const state={};
+  toggles.forEach(id=>{
+    state[id]=!document.getElementById(id).classList.contains('off');
+  });
+  console.log('Display options saved:',state);
+  toast('✓ Display options saved successfully.','ok');
+}
+
+/* ── PLATFORM INFO SAVE ── */
+function savePlatformInfo(){
+  const fields=['p-name','p-tagline','p-email','p-telegram','p-hq','p-year','p-desc'];
+  const data={};
+  fields.forEach(id=>{data[id]=document.getElementById(id).value.trim();});
+  if(!data['p-email']||!data['p-email'].includes('@')){
+    toast('Please enter a valid support email.','err');
+    document.getElementById('p-email').focus();return;
+  }
+  console.log('Platform info saved:',data);
+  toast('✓ Platform information updated.','ok');
+}
+
+/* ── TOGGLE SWITCHES ── */
+function toggleSwitch(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('off');
+  const label=el.parentElement?.querySelector('.toggle-info strong')?.textContent||'Setting';
+  const isOn=!el.classList.contains('off');
+  toast(`${label}: ${isOn?'Enabled':'Disabled'}.`,isOn?'ok':'');
+}
+
+/* ── KEYBOARD SAVE ── */
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){
+    e.preventDefault();
+    const activeTab=document.querySelector('.stab-pane.active');
+    if(activeTab?.id==='tab-homepage') saveStats(null);
+    else if(activeTab?.id==='tab-display') saveDisplayOptions();
+    else if(activeTab?.id==='tab-platform') savePlatformInfo();
+  }
+});
+
+/* ── INIT ── */
+liveUpdate();
+
+/* Show keyboard shortcut hint */
+setTimeout(()=>{
+  toast('Tip: Press Ctrl+S / ⌘+S to save changes quickly.');
+},2000);
+</script>
+</body>
+</html>

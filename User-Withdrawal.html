@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>VaultX — Withdraw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1c1c;--cream:#f6f1e9;--parchment:#ede7da;
+  --gold:#b8935a;--gold-l:#d4aa72;--sage:#4a6741;--sage-l:#6a8c60;
+  --mist:#8e9b8a;--charcoal:#2e2e2e;--surface:#faf7f2;
+  --border:rgba(184,147,90,0.18);--border-s:rgba(184,147,90,0.28);
+  --txt2:#6b6459;--txt3:#9c9186;--r:4px;--r-lg:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--parchment)}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.45}
+.layout{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:rgba(246,241,233,0.92);backdrop-filter:blur(16px);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 0 24px;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .3s ease}
+.sidebar-logo{padding:0 22px 28px;border-bottom:1px solid var(--border)}
+.logo-mark{width:30px;height:30px;background:var(--ink);border-radius:var(--r);display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0;vertical-align:middle}
+.logo-mark::after{content:'';position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:12px;height:1.5px;background:var(--gold);border-radius:2px;box-shadow:0 -4px 0 var(--gold-l),0 -9px 0 var(--cream)}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--ink);letter-spacing:.05em;vertical-align:middle;margin-left:9px}
+.logo-text span{color:var(--gold)}
+.sidebar-nav{flex:1;padding:20px 0;display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 22px;cursor:pointer;font-size:.79rem;font-weight:400;letter-spacing:.04em;color:var(--txt2);transition:all .2s;position:relative;border:none;background:none;text-align:left;width:100%;font-family:'DM Sans',sans-serif;text-decoration:none}
+.nav-item::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:2px;height:0;background:var(--gold);border-radius:0 2px 2px 0;transition:height .25s}
+.nav-item:hover{color:var(--ink);background:rgba(184,147,90,0.06)}
+.nav-item.active{color:var(--ink);background:rgba(184,147,90,0.08)}
+.nav-item.active::before{height:20px}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item.active svg,.nav-item:hover svg{opacity:1}
+.sidebar-footer{padding:20px 22px 0;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--parchment);border:1.5px solid var(--border-s);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.95rem;font-weight:600;color:var(--gold);flex-shrink:0}
+.user-name{font-size:.8rem;font-weight:500;color:var(--ink)}
+.user-tag{font-size:.68rem;color:var(--txt3);letter-spacing:.04em}
+
+/* MAIN */
+.main{flex:1;margin-left:220px;padding:32px 28px 100px;max-width:100%}
+
+/* TOPBAR */
+.topbar{display:none;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(246,241,233,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.hamburger{display:flex;flex-direction:column;gap:4.5px;cursor:pointer;padding:4px;background:none;border:none}
+.hamburger span{display:block;width:20px;height:1.5px;background:var(--ink);transition:all .3s}
+
+/* CARDS */
+.card{background:rgba(250,247,242,0.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--r-lg);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 90% 10%,rgba(184,147,90,0.04),transparent 60%);pointer-events:none}
+
+/* LABELS */
+.label{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:400;color:var(--ink);line-height:1.2}
+
+/* INPUTS */
+.form-input{width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:var(--txt3)}
+.form-label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2);display:block;margin-bottom:7px;font-weight:500}
+textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
+
+/* BUTTONS */
+.btn{padding:13px 24px;font-family:'DM Sans',sans-serif;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border-radius:var(--r);cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;border:none}
+.btn-dark{background:var(--ink);color:var(--cream);border:1px solid var(--ink)}
+.btn-dark::after{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s ease;z-index:0}
+.btn-dark:hover{border-color:var(--gold);color:var(--cream)}
+.btn-dark:hover::after{transform:scaleX(1)}
+.btn-dark span{position:relative;z-index:1}
+.btn-dark:active{transform:scale(.97)}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid rgba(28,28,28,0.22)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+
+/* TAGS */
+.tag{display:inline-block;padding:3px 10px;border-radius:100px;font-size:.65rem;letter-spacing:.06em}
+.tag-pending{background:rgba(184,147,90,0.1);border:1px solid rgba(184,147,90,0.3);color:var(--gold)}
+.tag-approved{background:rgba(74,103,65,0.1);border:1px solid rgba(74,103,65,0.25);color:var(--sage)}
+.tag-rejected{background:rgba(180,50,50,0.08);border:1px solid rgba(180,50,50,0.2);color:#b43232}
+
+/* DETAIL ROW */
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-size:.75rem;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase}
+.detail-val{font-size:.82rem;font-weight:500;color:var(--ink)}
+
+/* TOAST */
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--ink);border:1px solid rgba(184,147,90,0.3);border-radius:var(--r);padding:11px 22px;z-index:3000;font-size:.78rem;letter-spacing:.04em;color:var(--cream);transition:transform .4s cubic-bezier(.16,1,.3,1);white-space:nowrap;box-shadow:0 4px 20px rgba(28,28,28,0.2)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(28,28,28,0.65);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease;padding:0}
+@media(min-width:600px){.modal-overlay{align-items:center;padding:20px}}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--cream);border:1px solid var(--border);border-radius:16px 16px 0 0;width:100%;max-width:520px;padding:32px 24px 40px;transform:translateY(100%);transition:transform .35s cubic-bezier(.16,1,.3,1);position:relative;max-height:90vh;overflow-y:auto}
+@media(min-width:600px){.modal-sheet{border-radius:12px;transform:translateY(20px) scale(.97)}}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+@media(min-width:600px){.modal-overlay.open .modal-sheet{transform:none}}
+.modal-handle{width:36px;height:3px;background:var(--border-s);border-radius:100px;margin:0 auto 24px}
+
+/* DIVIDER */
+.divider{width:100%;height:1px;background:var(--border);margin:0}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(14px);transition:all .55s ease}
+.reveal.show{opacity:1;transform:none}
+
+/* HISTORY ROW */
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border:1px solid var(--border);border-radius:var(--r-lg);background:rgba(250,247,242,0.7);transition:all .25s;gap:10px}
+.hist-row:hover{border-color:var(--border-s);background:var(--surface)}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(246,241,233,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.bottom-nav-inner{display:flex;justify-content:space-around}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);cursor:pointer;padding:4px 10px;border:none;background:none;font-family:'DM Sans',sans-serif;transition:color .2s;-webkit-tap-highlight-color:transparent;text-decoration:none}
+.bnav-item.active{color:var(--gold)}
+.bnav-item svg{width:19px;height:19px}
+.bnav-center{width:44px;height:44px;background:var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 16px rgba(28,28,28,0.2);margin-bottom:-4px}
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(28,28,28,0.5);z-index:199;backdrop-filter:blur(4px)}
+.sidebar-overlay.open{display:block}
+
+/* BALANCE BADGE */
+.bal-badge{background:var(--ink);border:1px solid rgba(184,147,90,0.2);border-radius:var(--r-lg);padding:20px 24px;position:relative;overflow:hidden}
+.bal-badge::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(184,147,90,0.07),transparent 70%);top:-60px;right:-40px;pointer-events:none}
+
+/* WARNING BOX */
+.warn-box{padding:12px 16px;background:rgba(184,147,90,0.06);border:1px solid rgba(184,147,90,0.22);border-radius:var(--r);font-size:.78rem;color:var(--txt2);line-height:1.7}
+
+/* AMT CHIPS */
+.amt-chip{padding:8px 16px;background:var(--parchment);border:1px solid var(--border);border-radius:var(--r);font-size:.8rem;color:var(--txt2);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.amt-chip:hover,.amt-chip.selected{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+/* CONFIRM OVERLAY */
+.confirm-overlay{position:fixed;inset:0;z-index:900;background:rgba(28,28,28,0.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.confirm-overlay.open{opacity:1;pointer-events:all}
+.confirm-box{background:var(--cream);border:1px solid var(--border);border-radius:var(--r-lg);padding:32px 28px;width:100%;max-width:420px}
+
+@media(max-width:900px){
+  .layout{display:block}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0 !important;padding:20px 16px 96px;width:100%}
+  .topbar{display:flex}
+  .bottom-nav{display:block}
+}
+@media(min-width:901px){.topbar{display:none}}
+</style>
+</head>
+<body>
+
+<div id="toast">✓ Done</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a href="User-dashboard.html" style="text-decoration:none;display:flex;align-items:center">
+        <div class="logo-mark"></div>
+        <span class="logo-text" style="margin-left:9px">Vault<span>X</span></span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="User-dashboard.html" class="nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Seasons
+      </a>
+      <a href="deposit.html" class="nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Deposit
+      </a>
+      <a href="withdrawal.html" class="nav-item active">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Withdraw
+      </a>
+      <a href="#" class="nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Referral
+      </a>
+      <a href="#" class="nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Support
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">RK</div>
+        <div>
+          <div class="user-name">Rafiqul M.</div>
+          <div class="user-tag">Season 4 Investor</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR (mobile) -->
+  <div class="topbar">
+    <button class="hamburger" onclick="openSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="logo-mark" style="width:26px;height:26px"></div>
+      <span class="logo-text" style="font-size:1.15rem">Vault<span>X</span></span>
+    </div>
+    <div class="avatar" style="width:32px;height:32px;font-size:.8rem">RK</div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div style="max-width:760px;margin:0 auto">
+
+      <!-- PAGE HEADER -->
+      <div style="margin-bottom:28px" class="reveal">
+        <span class="label">Transactions</span>
+        <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:400;color:var(--ink);line-height:1.15">
+          Request a <em style="font-style:italic;color:var(--gold)">Withdrawal</em>
+        </h1>
+      </div>
+
+      <!-- AVAILABLE BALANCE -->
+      <div class="bal-badge reveal" style="margin-bottom:20px;transition-delay:.04s">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:relative;z-index:1">
+          <div>
+            <div style="font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,241,233,0.4);margin-bottom:6px">Available Balance</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:2.2rem;background:linear-gradient(135deg,#f6f1e9,#d4aa72,#f6f1e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">$1,920.00</div>
+            <div style="font-size:.75rem;color:rgba(246,241,233,0.4);margin-top:4px">USDT · Withdrawable</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(246,241,233,0.3);margin-bottom:4px">Network</div>
+            <div style="font-size:.82rem;color:rgba(246,241,233,0.7);letter-spacing:.04em">BNB Smart Chain</div>
+            <div style="font-size:.7rem;color:rgba(246,241,233,0.3);margin-top:2px">BEP-20 · USDT only</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WITHDRAWAL FORM -->
+      <div class="card reveal" style="padding:28px 24px;margin-bottom:20px;transition-delay:.08s">
+        <span class="label">New Request</span>
+        <div class="section-title" style="font-size:1.15rem;margin-bottom:22px">Withdrawal Details</div>
+
+        <!-- Amount -->
+        <div style="margin-bottom:18px">
+          <label class="form-label">Withdrawal Amount (USDT)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <button class="amt-chip" onclick="selectAmt(100,this)">$100</button>
+            <button class="amt-chip" onclick="selectAmt(250,this)">$250</button>
+            <button class="amt-chip" onclick="selectAmt(500,this)">$500</button>
+            <button class="amt-chip" onclick="selectAmt(1000,this)">$1,000</button>
+          </div>
+          <input class="form-input" type="number" id="wdAmt" placeholder="Enter amount e.g. 300" min="10" max="1920" oninput="onAmtChange(this.value)">
+          <div style="font-size:.7rem;color:var(--txt3);margin-top:5px">Minimum: $10 · Maximum: $1,920 (available balance)</div>
+        </div>
+
+        <!-- Wallet address -->
+        <div style="margin-bottom:18px">
+          <label class="form-label">Receiving Wallet Address</label>
+          <input class="form-input" type="text" id="wdAddr" placeholder="Enter your USDT BEP-20 wallet address">
+          <div style="font-size:.7rem;color:var(--txt3);margin-top:5px">Only USDT on BNB Smart Chain (BEP-20) is supported.</div>
+        </div>
+
+        <!-- Network (fixed) -->
+        <div style="margin-bottom:18px">
+          <label class="form-label">Network</label>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--parchment);border:1px solid var(--border);border-radius:var(--r)">
+            <div style="width:28px;height:28px;background:rgba(240,185,11,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#f0b90b;flex-shrink:0">BNB</div>
+            <div>
+              <div style="font-size:.82rem;font-weight:500;color:var(--ink)">BNB Smart Chain — BEP-20</div>
+              <div style="font-size:.7rem;color:var(--txt3)">Fee: ~0.5 USDT · Time: 1–2 minutes</div>
+            </div>
+            <div style="margin-left:auto">
+              <span class="tag" style="background:rgba(74,103,65,0.1);border:1px solid rgba(74,103,65,0.2);color:var(--sage);font-size:.62rem">Only</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div style="margin-bottom:22px">
+          <label class="form-label">Note <span style="font-size:.7rem;color:var(--txt3);text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></label>
+          <textarea class="form-input" id="wdNote" placeholder="Any note for this withdrawal (e.g. reason, reference)"></textarea>
+        </div>
+
+        <!-- Fee Summary -->
+        <div style="padding:14px 16px;background:var(--parchment);border:1px solid var(--border);border-radius:var(--r);margin-bottom:20px" id="feeSummary">
+          <div class="detail-row">
+            <span class="detail-key">You Request</span>
+            <span class="detail-val" id="fs-req">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Transaction Fee</span>
+            <span class="detail-val" style="color:var(--gold)">~0.5 USDT</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">You Receive</span>
+            <span class="detail-val" style="color:var(--sage);font-weight:600" id="fs-recv">—</span>
+          </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="warn-box" style="margin-bottom:20px">
+          ⚠ Please double-check your wallet address. Withdrawals sent to wrong addresses cannot be recovered. Processing time is 1–24 hours after approval.
+        </div>
+
+        <button class="btn btn-dark" style="width:100%" onclick="openConfirm()"><span>Request Withdrawal →</span></button>
+      </div>
+
+      <!-- WITHDRAWAL HISTORY -->
+      <div style="margin-top:36px" class="reveal" style="transition-delay:.14s">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div>
+            <span class="label">Records</span>
+            <div class="section-title" style="font-size:1.15rem">Withdrawal History</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="historyList"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="User-dashboard.html" class="bnav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Home
+      </a>
+      <a href="#" class="bnav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Seasons
+      </a>
+      <a href="deposit.html" class="bnav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Deposit
+      </a>
+      <a href="withdrawal.html" class="bnav-item active" style="color:var(--gold)">
+        <div class="bnav-center">
+          <svg width="20" height="20" fill="none" stroke="var(--cream)" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        </div>
+        Withdraw
+      </a>
+      <a href="#" class="bnav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Profile
+      </a>
+    </div>
+  </nav>
+</div>
+
+<!-- CONFIRM OVERLAY -->
+<div class="confirm-overlay" id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
+  <div class="confirm-box">
+    <div style="margin-bottom:20px">
+      <span class="label">Review</span>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--ink)">Confirm Withdrawal</div>
+    </div>
+    <div style="padding:14px 16px;background:var(--parchment);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px" id="confirmDetails"></div>
+    <div class="warn-box" style="margin-bottom:20px;font-size:.75rem">Once submitted, this request cannot be cancelled. Funds will be sent to your provided wallet address after admin approval.</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-dark" style="flex:1" onclick="submitWithdrawal()"><span>Confirm</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="txnModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div>
+        <span class="label">Transaction</span>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400">Withdrawal Details</div>
+      </div>
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;color:var(--txt3);font-size:1.4rem;line-height:1">×</button>
+    </div>
+    <div id="modalContent"></div>
+    <button class="btn btn-outline" style="width:100%;margin-top:20px" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// WITHDRAWAL HISTORY DATA
+// ══════════════════════════════════════
+let wdHistory = [
+  { id:'WD-1042', date:'Mar 30, 2025', amount:500, fee:0.5, receive:499.5, network:'BEP-20', wallet:'0x7bC9...E8c9B', status:'approved', note:'Monthly profit withdrawal' },
+  { id:'WD-1018', date:'Mar 15, 2025', amount:250, fee:0.5, receive:249.5, network:'BEP-20', wallet:'0x7bC9...E8c9B', status:'approved', note:'' },
+  { id:'WD-0997', date:'Feb 28, 2025', amount:1000, fee:0.5, receive:999.5, network:'BEP-20', wallet:'0x7bC9...E8c9B', status:'rejected', note:'', reason:'Wallet address does not match our whitelist. Please update your verified withdrawal address in account settings and resubmit.' },
+  { id:'WD-0974', date:'Feb 12, 2025', amount:150, fee:0.5, receive:149.5, network:'BEP-20', wallet:'0x7bC9...E8c9B', status:'pending', note:'Quick withdrawal' }
+];
+
+let pendingWd = {};
+
+// ══════════════════════════════════════
+// AMOUNT / FEE CALC
+// ══════════════════════════════════════
+function selectAmt(v, el) {
+  document.getElementById('wdAmt').value = v;
+  onAmtChange(v);
+  document.querySelectorAll('.amt-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function onAmtChange(v) {
+  const amt = parseFloat(v) || 0;
+  const recv = Math.max(0, amt - 0.5);
+  document.getElementById('fs-req').textContent = amt > 0 ? amt + ' USDT' : '—';
+  document.getElementById('fs-recv').textContent = amt > 0 ? recv.toFixed(2) + ' USDT' : '—';
+  document.querySelectorAll('.amt-chip').forEach(c => c.classList.remove('selected'));
+}
+
+// ══════════════════════════════════════
+// CONFIRM FLOW
+// ══════════════════════════════════════
+function openConfirm() {
+  const amt = parseFloat(document.getElementById('wdAmt').value);
+  const addr = document.getElementById('wdAddr').value.trim();
+  const note = document.getElementById('wdNote').value.trim();
+
+  if (!amt || amt < 10) { showToast('Please enter a valid amount (min $10)'); return; }
+  if (amt > 1920) { showToast('Amount exceeds available balance ($1,920)'); return; }
+  if (!addr) { showToast('Please enter your wallet address'); return; }
+  if (addr.length < 26) { showToast('Wallet address seems invalid'); return; }
+
+  const recv = (amt - 0.5).toFixed(2);
+  const shortAddr = addr.length > 20 ? addr.slice(0, 10) + '...' + addr.slice(-6) : addr;
+
+  pendingWd = { amt, addr, note, recv, shortAddr };
+
+  document.getElementById('confirmDetails').innerHTML = `
+    <div class="detail-row"><span class="detail-key">Amount</span><span class="detail-val">${amt} USDT</span></div>
+    <div class="detail-row"><span class="detail-key">Fee</span><span class="detail-val" style="color:var(--gold)">~0.5 USDT</span></div>
+    <div class="detail-row"><span class="detail-key">You Receive</span><span class="detail-val" style="color:var(--sage)">${recv} USDT</span></div>
+    <div class="detail-row"><span class="detail-key">To Wallet</span><span class="detail-val" style="font-size:.76rem">${shortAddr}</span></div>
+    <div class="detail-row"><span class="detail-key">Network</span><span class="detail-val">BNB Smart Chain</span></div>
+    ${note ? `<div class="detail-row" style="border-bottom:none"><span class="detail-key">Note</span><span class="detail-val" style="font-size:.78rem;max-width:200px;text-align:right">${note}</span></div>` : ''}
+  `;
+
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function submitWithdrawal() {
+  const newEntry = {
+    id: 'WD-' + (1100 + Math.floor(Math.random() * 99)),
+    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    amount: pendingWd.amt,
+    fee: 0.5,
+    receive: parseFloat(pendingWd.recv),
+    network: 'BEP-20',
+    wallet: pendingWd.shortAddr,
+    status: 'pending',
+    note: pendingWd.note
+  };
+  wdHistory.unshift(newEntry);
+  closeConfirm();
+  // reset form
+  document.getElementById('wdAmt').value = '';
+  document.getElementById('wdAddr').value = '';
+  document.getElementById('wdNote').value = '';
+  document.getElementById('fs-req').textContent = '—';
+  document.getElementById('fs-recv').textContent = '—';
+  document.querySelectorAll('.amt-chip').forEach(c => c.classList.remove('selected'));
+  renderHistory();
+  showToast('Withdrawal submitted · Pending admin approval');
+  document.querySelector('.main').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════
+// RENDER HISTORY
+// ══════════════════════════════════════
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!wdHistory.length) {
+    list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--txt3);font-size:.82rem">No withdrawal records yet.</div>';
+    return;
+  }
+  list.innerHTML = wdHistory.map((d, i) => `
+    <div class="hist-row">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+        <div style="width:34px;height:34px;background:rgba(74,103,65,0.08);border:1px solid var(--border);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="14" height="14" fill="none" stroke="var(--sage)" stroke-width="1.8" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </div>
+        <div style="min-width:0">
+          <div style="font-size:.82rem;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${d.id} <span class="tag tag-${d.status}">${d.status}</span>
+          </div>
+          <div style="font-size:.7rem;color:var(--txt3);margin-top:2px">${d.date} · ${d.wallet}</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ink);font-weight:500">−$${d.amount.toLocaleString()}</div>
+        <button onclick="viewTxn(${i})" style="font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:none;border:none;cursor:pointer;margin-top:2px">View →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewTxn(i) {
+  const d = wdHistory[i];
+  document.getElementById('modalContent').innerHTML = `
+    <div style="padding:14px 16px;background:var(--parchment);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px">
+      <div class="detail-row"><span class="detail-key">Transaction ID</span><span class="detail-val">${d.id}</span></div>
+      <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="tag tag-${d.status}" style="font-size:.72rem">${d.status}</span></span></div>
+      <div class="detail-row"><span class="detail-key">Date</span><span class="detail-val">${d.date}</span></div>
+      <div class="detail-row"><span class="detail-key">Amount Requested</span><span class="detail-val">${d.amount} USDT</span></div>
+      <div class="detail-row"><span class="detail-key">Transaction Fee</span><span class="detail-val">${d.fee} USDT</span></div>
+      <div class="detail-row"><span class="detail-key">Amount to Receive</span><span class="detail-val" style="color:var(--sage)">${d.receive.toFixed ? d.receive.toFixed(2) : d.receive} USDT</span></div>
+      <div class="detail-row"><span class="detail-key">Network</span><span class="detail-val">${d.network}</span></div>
+      <div class="detail-row" style="${d.note ? '' : 'border-bottom:none'}"><span class="detail-key">Wallet</span><span class="detail-val" style="font-size:.76rem;word-break:break-all;max-width:180px;text-align:right">${d.wallet}</span></div>
+      ${d.note ? `<div class="detail-row" style="border-bottom:none"><span class="detail-key">Note</span><span class="detail-val" style="max-width:180px;text-align:right;font-size:.78rem">${d.note}</span></div>` : ''}
+    </div>
+    ${d.status === 'rejected' ? `<div style="padding:14px 16px;background:rgba(180,50,50,0.05);border:1px solid rgba(180,50,50,0.2);border-radius:var(--r)"><div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#b43232;margin-bottom:6px">Rejection Reason</div><div style="font-size:.82rem;color:var(--ink);line-height:1.6">${d.reason}</div></div>` : ''}
+  `;
+  document.getElementById('txnModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('txnModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓  ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ══════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ══════════════════════════════════════
+// REVEAL + BOOT
+// ══════════════════════════════════════
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); revObs.unobserve(e.target); } });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeConfirm(); closeSidebar(); }
+});
+
+renderHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Referral Program</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════
+   ROOT — Quiet Luxury Palette
+═══════════════════════════════════ */
+:root {
+  --ink:       #1c1c1c;
+  --cream:     #f6f1e9;
+  --parchment: #ede7da;
+  --gold:      #b8935a;
+  --gold-l:    #d4aa72;
+  --gold-d:    #9a7a47;
+  --sage:      #4a6741;
+  --sage-l:    #6a8c60;
+  --charcoal:  #2e2e2e;
+  --surface:   #faf7f2;
+  --border:    rgba(184,147,90,0.18);
+  --border-h:  rgba(184,147,90,0.35);
+  --text-sec:  #6b6459;
+  --error:     #9b3a3a;
+  --radius:    6px;
+  --sb-w:      240px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* Grain overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+  opacity:.35;
+}
+
+/* ═══════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════ */
+.layout{
+  display:flex;min-height:100vh;position:relative;z-index:2;
+}
+
+/* ═══════════════════════════════════
+   SIDEBAR — VaultX Dashboard Style
+═══════════════════════════════════ */
+.sidebar{
+  width:220px;
+  background:rgba(246,241,233,0.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:28px 0 24px;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:400;
+  transition:transform .3s ease;
+}
+@media(max-width:1023px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+}
+
+.sb-top{
+  padding:0 22px 28px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.sb-logo-mark{
+  width:30px;height:30px;background:var(--ink);
+  border-radius:var(--radius);
+  display:inline-flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;vertical-align:middle;
+}
+.sb-logo-mark::after{
+  content:'';position:absolute;bottom:6px;left:50%;
+  transform:translateX(-50%);width:12px;height:1.5px;
+  background:var(--gold);border-radius:2px;
+  box-shadow:0 -4px 0 var(--gold-l),0 -9px 0 var(--cream);
+}
+.sb-logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;font-weight:600;
+  color:var(--ink);letter-spacing:.05em;
+  vertical-align:middle;margin-left:9px;
+}
+.sb-logo-text span{color:var(--gold)}
+
+.sb-nav{
+  flex:1;padding:20px 0;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sb-section-label{display:none}
+.sb-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 22px;
+  text-decoration:none;color:var(--text-sec);
+  font-size:.79rem;font-weight:400;letter-spacing:.04em;
+  transition:all .2s;cursor:pointer;
+  border:none;background:none;
+  font-family:'DM Sans',sans-serif;
+  position:relative;
+}
+.sb-item::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:0;background:var(--gold);
+  border-radius:0 2px 2px 0;transition:height .25s;
+}
+.sb-item svg{
+  width:16px;height:16px;flex-shrink:0;
+  opacity:.7;stroke:currentColor;fill:none;stroke-width:1.6;
+  transition:opacity .2s;
+}
+.sb-item:hover{color:var(--ink);background:rgba(184,147,90,0.06)}
+.sb-item:hover svg{opacity:1}
+.sb-item.active{color:var(--ink);background:rgba(184,147,90,0.08)}
+.sb-item.active::before{height:20px}
+.sb-item.active svg{opacity:1}
+.sb-badge{
+  margin-left:auto;
+  background:var(--gold);color:var(--cream);
+  font-size:.58rem;font-weight:600;
+  padding:2px 7px;border-radius:100px;
+  min-width:20px;text-align:center;
+}
+.sb-item.active .sb-badge{background:var(--gold-l);color:var(--ink)}
+
+.sb-bottom{
+  padding:20px 22px 0;border-top:1px solid var(--border);flex-shrink:0;
+}
+.sb-user{
+  display:flex;align-items:center;gap:10px;
+}
+.sb-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--parchment);
+  border:1.5px solid rgba(184,147,90,0.28);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.95rem;font-weight:600;color:var(--gold);flex-shrink:0;
+}
+.sb-uname{font-size:.8rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-role{font-size:.68rem;color:var(--text-sec);letter-spacing:.04em}
+
+/* ═══════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════ */
+.main-area{
+  flex:1;
+  margin-left:0;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+@media(min-width:1024px){
+  .main-area{margin-left:220px}
+}
+
+/* ═══════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════ */
+.top-header{
+  position:sticky;top:0;z-index:300;
+  background:rgba(246,241,233,0.94);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:62px;
+  display:flex;align-items:center;gap:14px;
+  flex-shrink:0;
+}
+
+/* Hamburger */
+.ham-btn{
+  display:flex;flex-direction:column;gap:4px;
+  cursor:pointer;padding:4px;flex-shrink:0;
+}
+.ham-btn span{display:block;width:19px;height:1.5px;background:var(--ink);transition:all .3s}
+@media(min-width:1024px){.ham-btn{display:none}}
+
+/* Back pill */
+.back-pill{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(184,147,90,.08);
+  border:1px solid var(--border);border-radius:100px;
+  padding:5px 13px 5px 10px;
+  font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--charcoal);cursor:pointer;text-decoration:none;
+  transition:all .22s;white-space:nowrap;flex-shrink:0;
+}
+.back-pill svg{width:13px;height:13px;stroke:var(--gold);stroke-width:2;fill:none}
+.back-pill:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Header page title */
+.header-page-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.05rem;font-weight:500;color:var(--ink);
+  letter-spacing:.03em;white-space:nowrap;
+  display:none;
+}
+@media(min-width:640px){.header-page-title{display:block}}
+
+/* Right side */
+.header-right{
+  display:flex;align-items:center;gap:10px;margin-left:auto;
+}
+.header-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--parchment);box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);
+}
+.header-uinfo{display:none}
+@media(min-width:480px){
+  .header-uinfo{display:block}
+  .header-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+  .header-role{font-size:.62rem;color:var(--text-sec)}
+}
+
+.btn-logout{
+  padding:7px 15px;background:transparent;
+  border:1px solid var(--border);color:var(--text-sec);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+}
+.btn-logout:hover{border-color:var(--error,#9b3a3a);color:var(--error,#9b3a3a)}
+
+/* Notification bell */
+.notif-btn{
+  position:relative;width:34px;height:34px;
+  background:rgba(184,147,90,.07);
+  border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;flex-shrink:0;
+}
+.notif-btn:hover{border-color:var(--gold)}
+.notif-btn svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;stroke-width:1.8}
+.notif-dot{
+  position:absolute;top:-2px;right:-2px;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);border:1.5px solid var(--cream);
+}
+
+/* ═══════════════════════════════════
+   CONTENT
+═══════════════════════════════════ */
+.content{
+  flex:1;padding:28px 24px 48px;
+  max-width:1400px;width:100%;
+}
+
+/* Section labels */
+.sec-label{
+  font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);display:block;margin-bottom:6px;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.4rem,3vw,2rem);font-weight:400;line-height:1.15;color:var(--ink);
+}
+.sec-sub{font-size:.8rem;color:var(--text-sec);font-weight:300;margin-top:4px}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* ═══════════════════════════════════
+   REFERRAL LINK CARD
+═══════════════════════════════════ */
+.referral-hero{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:28px 26px;
+  position:relative;overflow:hidden;
+}
+.referral-hero::before{
+  content:'';position:absolute;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,147,90,.06) 0%,transparent 70%);
+  top:-80px;right:-60px;pointer-events:none;
+}
+.referral-hero::after{
+  content:'';position:absolute;top:0;left:0;
+  width:3px;height:100%;background:linear-gradient(to bottom,var(--gold),var(--gold-d));
+  border-radius:0 0 0 0;
+}
+.ref-link-row{
+  display:flex;align-items:center;gap:0;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  margin-top:16px;
+}
+.ref-link-input{
+  flex:1;padding:12px 14px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;
+  color:var(--ink);background:transparent;border:none;outline:none;
+  letter-spacing:.01em;min-width:0;
+}
+.ref-code-display{
+  flex:1;padding:12px 14px;
+  font-family:monospace;font-size:.9rem;font-weight:600;
+  color:var(--ink);background:transparent;border:none;outline:none;
+  letter-spacing:.12em;min-width:0;
+}
+.btn-copy{
+  padding:12px 20px;background:var(--ink);
+  color:var(--gold-l);border:none;
+  font-family:'DM Sans',sans-serif;font-size:.72rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:all .22s;white-space:nowrap;flex-shrink:0;
+}
+.btn-copy:hover{background:var(--charcoal)}
+.btn-copy.copied{background:var(--sage);color:var(--cream)}
+
+.ref-share-row{
+  display:flex;align-items:center;gap:8px;
+  margin-top:14px;flex-wrap:wrap;
+}
+.share-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;background:transparent;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;
+  letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text-sec);cursor:pointer;transition:all .22s;
+}
+.share-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.share-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Tabs for link/code toggle */
+.ref-tabs{
+  display:flex;gap:0;border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  width:fit-content;margin-bottom:16px;
+}
+.ref-tab{
+  padding:6px 16px;background:var(--cream);color:var(--text-sec);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:none;border-right:1px solid var(--border);
+}
+.ref-tab:last-child{border-right:none}
+.ref-tab:hover{color:var(--gold)}
+.ref-tab.active{background:var(--ink);color:var(--gold-l)}
+
+/* ═══════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════ */
+.stats-grid{
+  display:grid;gap:12px;
+  grid-template-columns:repeat(2,1fr);
+}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:18px 16px;
+  position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:2px;height:0;background:var(--gold);transition:height .4s;
+}
+.stat-card:hover{
+  border-color:rgba(184,147,90,.3);
+  box-shadow:0 6px 24px rgba(184,147,90,.07);
+  transform:translateY(-1px);
+}
+.stat-card:hover::before{height:100%}
+.stat-card::after{
+  content:'';position:absolute;
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,147,90,.05) 0%,transparent 70%);
+  top:-30px;right:-20px;pointer-events:none;
+}
+.stat-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;flex-shrink:0;
+}
+.stat-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.stat-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem;font-weight:400;color:var(--ink);line-height:1;margin-bottom:5px;
+}
+.stat-lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)}
+.stat-change{
+  font-size:.68rem;margin-top:6px;
+  display:flex;align-items:center;gap:3px;
+}
+.ch-up{color:var(--sage)}
+.ch-neu{color:var(--text-sec)}
+
+/* ═══════════════════════════════════
+   HOW IT WORKS
+═══════════════════════════════════ */
+.how-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:22px 24px;
+  position:relative;overflow:hidden;
+}
+.how-card::before{
+  content:'';position:absolute;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,147,90,.04) 0%,transparent 70%);
+  bottom:-60px;right:-40px;pointer-events:none;
+}
+.steps-grid{
+  display:grid;gap:14px;
+  grid-template-columns:1fr;
+  margin-top:18px;
+}
+@media(min-width:640px){.steps-grid{grid-template-columns:repeat(3,1fr)}}
+
+.step-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:8px;transition:border-color .2s;
+}
+.step-item:hover{border-color:rgba(184,147,90,.3)}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--ink);color:var(--gold-l);
+  font-family:'Cormorant Garamond',serif;font-size:.95rem;font-weight:600;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-title{font-size:.78rem;font-weight:500;color:var(--ink);margin-bottom:3px}
+.step-desc{font-size:.7rem;color:var(--text-sec);line-height:1.5}
+
+/* Commission highlight strip */
+.comm-strip{
+  margin-top:16px;padding:14px 16px;
+  background:rgba(184,147,90,.07);
+  border:1px solid var(--border);border-radius:8px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.comm-strip-icon{
+  width:30px;height:30px;background:rgba(184,147,90,.12);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.comm-strip-icon svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:1.8}
+.comm-rate{
+  font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold);font-weight:500;
+}
+.comm-desc{font-size:.72rem;color:var(--text-sec)}
+
+/* ═══════════════════════════════════
+   TABLE
+═══════════════════════════════════ */
+.table-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.table-head{
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.table-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:400;color:var(--ink);
+}
+.table-sub{font-size:.7rem;color:var(--text-sec);margin-top:2px}
+
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap::-webkit-scrollbar{height:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--gold)}
+
+table.dtbl{width:100%;border-collapse:collapse;font-size:.78rem;min-width:620px}
+.dtbl thead{position:sticky;top:0;z-index:1}
+.dtbl th{
+  padding:10px 14px;background:var(--parchment);
+  color:var(--text-sec);font-size:.62rem;letter-spacing:.12em;
+  text-transform:uppercase;font-weight:400;
+  border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+}
+.dtbl td{
+  padding:12px 14px;border-bottom:1px solid rgba(184,147,90,.07);
+  color:var(--ink);vertical-align:middle;
+}
+.dtbl tbody tr:last-child td{border-bottom:none}
+.dtbl tbody tr:hover td{background:rgba(184,147,90,.025)}
+
+.td-user{display:flex;align-items:center;gap:9px}
+.td-av{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--parchment);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.7rem;font-weight:600;color:var(--gold);flex-shrink:0;
+}
+.td-name{font-weight:500;color:var(--ink);font-size:.8rem}
+.td-sub{font-size:.66rem;color:var(--text-sec)}
+
+/* Badges */
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:100px;
+  font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.b-active  {background:rgba(74,103,65,.1);  color:var(--sage);   border:1px solid rgba(74,103,65,.2)}
+.b-pending {background:rgba(184,147,90,.1); color:var(--gold);   border:1px solid var(--border)}
+.b-inactive{background:rgba(155,58,58,.08); color:#9b3a3a;       border:1px solid rgba(155,58,58,.18)}
+.b-new     {background:rgba(184,147,90,.08);color:var(--gold-d); border:1px solid var(--border)}
+
+/* Table filter row */
+.tbl-filter-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.filter-pill{
+  padding:5px 14px;background:var(--cream);
+  border:1px solid var(--border);border-radius:100px;
+  font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text-sec);cursor:pointer;transition:all .2s;
+}
+.filter-pill:hover{border-color:var(--gold);color:var(--gold)}
+.filter-pill.active{background:var(--ink);color:var(--gold-l);border-color:var(--ink)}
+
+/* View all link */
+.view-all{
+  font-size:.72rem;color:var(--gold);letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;text-decoration:none;
+  transition:color .2s;
+}
+.view-all:hover{color:var(--gold-d)}
+
+/* Pagination */
+.pagination{
+  padding:14px 20px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.page-info{font-size:.7rem;color:var(--text-sec)}
+.page-btns{display:flex;align-items:center;gap:4px}
+.page-btn{
+  width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);font-size:.72rem;color:var(--charcoal);
+  cursor:pointer;transition:all .2s;
+}
+.page-btn:hover{border-color:var(--gold);color:var(--gold)}
+.page-btn.active{background:var(--ink);color:var(--gold-l);border-color:var(--ink)}
+.page-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* Buttons */
+.btn-ghost{
+  padding:7px 16px;background:transparent;color:var(--charcoal);
+  border:1px solid var(--border);font-family:'DM Sans',sans-serif;
+  font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ═══════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════ */
+.empty-state{
+  padding:52px 24px;text-align:center;
+}
+.empty-icon{
+  width:48px;height:48px;margin:0 auto 14px;
+  background:rgba(184,147,90,.07);border:1px solid var(--border);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.empty-icon svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.empty-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;color:var(--ink);margin-bottom:5px;
+}
+.empty-desc{font-size:.75rem;color:var(--text-sec)}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+#toast{
+  position:fixed;top:20px;left:50%;
+  transform:translateX(-50%) translateY(-90px);
+  background:rgba(28,28,28,.97);
+  border:1px solid rgba(184,147,90,.3);border-radius:10px;
+  padding:11px 24px;z-index:9000;color:var(--gold);
+  font-size:.75rem;letter-spacing:.06em;
+  box-shadow:0 8px 28px rgba(0,0,0,.15);
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok {border-color:rgba(74,103,65,.4);color:var(--sage-l,#6a8c60)}
+#toast.err{border-color:rgba(155,58,58,.4);color:#c97070}
+
+/* ═══════════════════════════════════
+   OVERLAY (mobile sidebar)
+═══════════════════════════════════ */
+.sb-overlay{
+  display:none;position:fixed;inset:0;z-index:350;
+  background:rgba(28,28,28,.4);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.sb-overlay.show{display:block}
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.vis{opacity:1;transform:none}
+
+/* Live dot */
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--sage);
+  display:inline-block;margin-right:4px;flex-shrink:0;
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Progress bar */
+.prog-bar{height:4px;background:rgba(184,147,90,.12);border-radius:100px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;background:var(--gold);border-radius:100px;transition:width 1.4s ease}
+
+/* Milestone ring */
+.milestone-ring{
+  width:70px;height:70px;position:relative;flex-shrink:0;
+}
+.milestone-ring svg{width:70px;height:70px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(184,147,90,.12);stroke-width:5}
+.ring-fill{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;
+  stroke-dasharray:188;stroke-dashoffset:188;transition:stroke-dashoffset 1.4s ease}
+.ring-label{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:.85rem;font-weight:500;color:var(--ink);
+}
+.ring-sublabel{font-family:'DM Sans',sans-serif;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)}
+
+/* Earnings timeline */
+.earn-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid rgba(184,147,90,.07);
+}
+.earn-row:last-child{border-bottom:none}
+.earn-label{font-size:.74rem;color:var(--text-sec)}
+.earn-val{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ink)}
+.earn-val.positive{color:var(--sage)}
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div id="toast">✓ Copied to clipboard!</div>
+<!-- Sidebar overlay (mobile) -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<!-- ═════════════════════════════════════
+     LAYOUT SHELL
+════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ╔════════════════════════════╗
+       ║        SIDEBAR             ║
+       ╚════════════════════════════╝ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sb-top">
+      <a href="#" style="text-decoration:none;display:flex;align-items:center">
+        <div class="sb-logo-mark"></div>
+        <span class="sb-logo-text" style="margin-left:9px">Vault<span>X</span></span>
+      </a>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sb-nav">
+      <a class="sb-item" href="#" onclick="setNav(this,event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <a class="sb-item" href="#" onclick="setNav(this,event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Seasons
+      </a>
+
+      <a class="sb-item" href="#" onclick="setNav(this,event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Deposit
+      </a>
+
+      <a class="sb-item" href="#" onclick="setNav(this,event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Withdraw
+      </a>
+
+      <a class="sb-item active" href="#" onclick="setNav(this,event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Referral
+      </a>
+
+      <a class="sb-item" href="#" onclick="setNav(this,event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Support
+      </a>
+    </nav>
+
+    <!-- User bottom -->
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">RK</div>
+        <div>
+          <div class="sb-uname">Rafiqul M.</div>
+          <div class="sb-role">Season 4 Investor</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- ╔════════════════════════════════════════╗
+       ║           MAIN AREA                    ║
+       ╚════════════════════════════════════════╝ -->
+  <div class="main-area">
+
+    <!-- ── TOP HEADER ── -->
+    <header class="top-header">
+
+      <!-- Hamburger (mobile) -->
+      <div class="ham-btn" id="ham-btn" onclick="openSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- Back pill -->
+      <a class="back-pill" href="#">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Dashboard
+      </a>
+
+      <!-- Page title (desktop) -->
+      <span class="header-page-title">Referral Program</span>
+
+      <!-- Right: notifications, user, logout -->
+      <div class="header-right">
+        <div class="notif-btn" onclick="showToast('2 new referral notifications!')">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="header-avatar">JD</div>
+        <div class="header-uinfo">
+          <div class="header-uname">James Durant</div>
+          <div class="header-role">Investor</div>
+        </div>
+        <button class="btn-logout" onclick="showToast('Logging out…','err')">Logout</button>
+      </div>
+
+    </header>
+
+
+    <!-- ── CONTENT ── -->
+    <div class="content">
+
+      <!-- ── PAGE TITLE ── -->
+      <div class="reveal" style="margin-bottom:24px">
+        <span class="sec-label">My Account</span>
+        <h1 class="sec-title">Referral Program</h1>
+        <p class="sec-sub">Invite friends and earn 5% commission on every investment they make.</p>
+      </div>
+
+      <!-- ── REFERRAL LINK / CODE CARD ── -->
+      <div class="referral-hero reveal" style="margin-bottom:14px">
+
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:400;color:var(--ink);margin-bottom:3px">Your Unique Referral Details</div>
+            <div style="font-size:.72rem;color:var(--text-sec)">Share your link or code — both lead to the same reward</div>
+          </div>
+          <span class="badge b-active" style="font-size:.6rem;align-self:flex-start">
+            <span class="live-dot" style="width:5px;height:5px;margin-right:3px"></span>
+            Active
+          </span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="ref-tabs">
+          <button class="ref-tab active" id="tab-link" onclick="switchRefTab('link')">Referral Link</button>
+          <button class="ref-tab" id="tab-code" onclick="switchRefTab('code')">Referral Code</button>
+        </div>
+
+        <!-- Link row -->
+        <div id="ref-link-section">
+          <div class="ref-link-row">
+            <input class="ref-link-input" id="ref-link-input" type="text" readonly
+              value="https://seasonrise.io/ref/JSDRT-2024">
+            <button class="btn-copy" id="copy-link-btn" onclick="copyRef('link')">
+              Copy Link
+            </button>
+          </div>
+          <div style="font-size:.65rem;color:var(--text-sec);margin-top:8px">
+            🔒 This link is unique to your account. Do not share with untrusted parties.
+          </div>
+        </div>
+
+        <!-- Code row (hidden by default) -->
+        <div id="ref-code-section" style="display:none">
+          <div class="ref-link-row">
+            <span class="ref-code-display" id="ref-code-display">JSDRT-2024</span>
+            <button class="btn-copy" id="copy-code-btn" onclick="copyRef('code')">
+              Copy Code
+            </button>
+          </div>
+          <div style="font-size:.65rem;color:var(--text-sec);margin-top:8px">
+            Share this code anywhere — your referrals can enter it during registration.
+          </div>
+        </div>
+
+        <!-- Share row -->
+        <div class="ref-share-row" style="margin-top:16px">
+          <span style="font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Share via:</span>
+          <button class="share-btn" onclick="shareVia('WhatsApp')">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            WhatsApp
+          </button>
+          <button class="share-btn" onclick="shareVia('Telegram')">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Telegram
+          </button>
+          <button class="share-btn" onclick="shareVia('Twitter')">
+            <svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
+            Twitter
+          </button>
+          <button class="share-btn" onclick="shareVia('Email')">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ── STAT CARDS ── -->
+      <div class="stats-grid reveal" style="margin-bottom:14px">
+
+        <!-- Total Referred -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(184,147,90,.1)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--gold)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="stat-val" id="stat-total">24</div>
+          <div class="stat-lbl">Total Referred</div>
+          <div class="stat-change ch-up">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            +3 this month
+          </div>
+        </div>
+
+        <!-- Commission Earned -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(74,103,65,.1)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--sage)"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="stat-val" id="stat-earned" style="color:var(--sage)">$1,248</div>
+          <div class="stat-lbl">Total Commission (USDT)</div>
+          <div class="stat-change ch-up">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            +$186 this month
+          </div>
+        </div>
+
+        <!-- Commission Rate -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(184,147,90,.08)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--gold-d)"><circle cx="12" cy="12" r="10"/><path d="M15 9.354a4 4 0 10-4 6.292"/></svg>
+          </div>
+          <div class="stat-val" style="color:var(--gold)">5%</div>
+          <div class="stat-lbl">Commission Rate</div>
+          <div class="stat-change ch-neu">Per referral investment</div>
+        </div>
+
+        <!-- Pending Commission -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(155,58,58,.07)">
+            <svg viewBox="0 0 24 24" style="stroke:#9b6a3a"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-val" style="color:#9b6a3a" id="stat-pending">$74</div>
+          <div class="stat-lbl">Pending Commission</div>
+          <div class="stat-change" style="color:#9b6a3a">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Processing · 2–3 days
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── TWO-COLUMN: HOW IT WORKS + MILESTONE ── -->
+      <div style="display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px" class="reveal" id="info-grid">
+
+        <!-- HOW IT WORKS -->
+        <div class="how-card">
+          <span class="sec-label" style="margin-bottom:4px">Program Details</span>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ink)">How the Referral Program Works</div>
+
+          <div class="steps-grid">
+
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <div class="step-title">Share Your Link</div>
+                <div class="step-desc">Copy your unique referral link or code and share it with friends, colleagues, or your audience.</div>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <div class="step-title">They Register & Invest</div>
+                <div class="step-desc">Your referral signs up using your link and makes their first investment into any active season.</div>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <div class="step-title">You Earn Commission</div>
+                <div class="step-desc">Receive 5% of every USDT amount your referral invests, credited to your account within 2–3 business days.</div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="comm-strip">
+            <div class="comm-strip-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="comm-rate">5% Commission</span>
+                <span class="badge b-active" style="font-size:.55rem">Lifetime</span>
+              </div>
+              <div class="comm-desc">Earned on every investment your referred users make — across all seasons, forever.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MILESTONE + MONTHLY EARNINGS (side panel) -->
+        <div style="display:grid;grid-template-columns:1fr;gap:14px" id="side-panels">
+
+          <!-- Milestone card -->
+          <div class="how-card" style="padding:20px">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--ink);margin-bottom:14px">Referral Milestone</div>
+            <div style="display:flex;align-items:center;gap:16px">
+              <div class="milestone-ring">
+                <svg viewBox="0 0 70 70">
+                  <circle class="ring-bg" cx="35" cy="35" r="30"/>
+                  <circle class="ring-fill" id="milestone-ring" cx="35" cy="35" r="30"/>
+                </svg>
+                <div class="ring-label">
+                  <span>24</span>
+                  <span class="ring-sublabel">of 50</span>
+                </div>
+              </div>
+              <div style="flex:1">
+                <div style="font-size:.78rem;font-weight:500;color:var(--ink);margin-bottom:4px">Next Reward at 50 Referrals</div>
+                <div style="font-size:.7rem;color:var(--text-sec);margin-bottom:10px">26 more referrals to unlock a bonus 1% rate increase.</div>
+                <div class="prog-bar">
+                  <div class="prog-fill" id="milestone-bar" style="width:0%"></div>
+                </div>
+                <div style="font-size:.64rem;color:var(--text-sec);margin-top:4px">48% complete</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+              <div style="background:var(--cream);border:1px solid var(--border);border-radius:6px;padding:10px 12px">
+                <div style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--ink)">$48,920</div>
+                <div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Total Invested by Refs</div>
+              </div>
+              <div style="background:var(--cream);border:1px solid var(--border);border-radius:6px;padding:10px 12px">
+                <div style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--sage)">$2,446</div>
+                <div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Lifetime Earnings</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly earnings breakdown -->
+          <div class="how-card" style="padding:20px">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--ink);margin-bottom:14px">Monthly Earnings</div>
+            <div>
+              <div class="earn-row">
+                <span class="earn-label">April 2025</span>
+                <span class="earn-val positive">+$186.40</span>
+              </div>
+              <div class="earn-row">
+                <span class="earn-label">March 2025</span>
+                <span class="earn-val positive">+$241.80</span>
+              </div>
+              <div class="earn-row">
+                <span class="earn-label">February 2025</span>
+                <span class="earn-val positive">+$318.20</span>
+              </div>
+              <div class="earn-row">
+                <span class="earn-label">January 2025</span>
+                <span class="earn-val positive">+$274.00</span>
+              </div>
+              <div class="earn-row">
+                <span class="earn-label">December 2024</span>
+                <span class="earn-val positive">+$228.50</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="divider reveal"></div>
+
+      <!-- ── REFERRED USERS TABLE ── -->
+      <div class="table-card reveal">
+
+        <div class="table-head">
+          <div>
+            <div class="table-title">Referred Users</div>
+            <div class="table-sub">All users who signed up through your referral link or code</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="tbl-filter-row">
+              <button class="filter-pill active" id="filter-all" onclick="filterTable('all',this)">All <span style="opacity:.6">(24)</span></button>
+              <button class="filter-pill" id="filter-active" onclick="filterTable('active',this)">Active</button>
+              <button class="filter-pill" id="filter-pending" onclick="filterTable('pending',this)">Pending</button>
+              <button class="filter-pill" id="filter-inactive" onclick="filterTable('inactive',this)">Inactive</button>
+            </div>
+            <button class="btn-ghost" onclick="showToast('Exporting referral report…')">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="dtbl">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Joined Date</th>
+                <th>Total Invested (USDT)</th>
+                <th>Commission Earned</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="referral-tbody">
+              <!-- rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination-bar">
+          <div class="page-info" id="page-info">Showing 1–10 of 24 users</div>
+          <div class="page-btns" id="page-btns">
+            <button class="page-btn" onclick="changePage(-1)">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="page-btn active" id="pg-1" onclick="goPage(1)">1</button>
+            <button class="page-btn" id="pg-2" onclick="goPage(2)">2</button>
+            <button class="page-btn" id="pg-3" onclick="goPage(3)">3</button>
+            <button class="page-btn" onclick="changePage(1)">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+</div><!-- /layout -->
+
+
+<script>
+/* ═══════════════════════════════════
+   SIDEBAR TOGGLE
+═══════════════════════════════════ */
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sb-overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').classList.remove('show');
+}
+function setNav(el, e) {
+  e.preventDefault();
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  if (window.innerWidth < 1024) closeSidebar();
+}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+let toastTimer;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 2800);
+}
+
+/* ═══════════════════════════════════
+   REF TAB TOGGLE
+═══════════════════════════════════ */
+function switchRefTab(tab) {
+  const isLink = tab === 'link';
+  document.getElementById('tab-link').classList.toggle('active', isLink);
+  document.getElementById('tab-code').classList.toggle('active', !isLink);
+  document.getElementById('ref-link-section').style.display = isLink ? 'block' : 'none';
+  document.getElementById('ref-code-section').style.display = isLink ? 'none' : 'block';
+}
+
+/* ═══════════════════════════════════
+   COPY REFERRAL
+═══════════════════════════════════ */
+function copyRef(type) {
+  const isLink = type === 'link';
+  const text = isLink
+    ? document.getElementById('ref-link-input').value
+    : document.getElementById('ref-code-display').textContent.trim();
+  const btnId = isLink ? 'copy-link-btn' : 'copy-code-btn';
+  const btn = document.getElementById(btnId);
+  const origText = btn.textContent.trim();
+
+  navigator.clipboard.writeText(text).catch(() => {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+
+  btn.textContent = '✓ Copied!';
+  btn.classList.add('copied');
+  showToast(isLink ? '🔗 Referral link copied to clipboard!' : '📋 Referral code copied!', 'ok');
+
+  setTimeout(() => {
+    btn.textContent = origText;
+    btn.classList.remove('copied');
+  }, 2200);
+}
+
+/* ═══════════════════════════════════
+   SHARE VIA
+═══════════════════════════════════ */
+function shareVia(platform) {
+  const link = 'https://seasonrise.io/ref/JSDRT-2024';
+  const msg = `Join SeasonRise and invest with me! Use my referral link: ${link}`;
+  const urls = {
+    WhatsApp: `https://wa.me/?text=${encodeURIComponent(msg)}`,
+    Telegram: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Join SeasonRise with my referral!')}`,
+    Twitter:  `https://twitter.com/intent/tweet?text=${encodeURIComponent(msg)}`,
+    Email:    `mailto:?subject=Join%20SeasonRise&body=${encodeURIComponent(msg)}`,
+  };
+  if (urls[platform]) window.open(urls[platform], '_blank');
+  showToast(`📤 Opening ${platform}…`);
+}
+
+/* ═══════════════════════════════════
+   REFERRAL DATA
+═══════════════════════════════════ */
+const allReferrals = [
+  { name:'Sophia Harrington', un:'@sophi_h',    init:'SH', joined:'01 Apr 2025', invested:4800,  comm:240.00, status:'active'   },
+  { name:'Marcus Liu',         un:'@mliu_inv',  init:'ML', joined:'28 Mar 2025', invested:3200,  comm:160.00, status:'active'   },
+  { name:'Elena Petrova',      un:'@epetrova',  init:'EP', joined:'22 Mar 2025', invested:7500,  comm:375.00, status:'active'   },
+  { name:'David Okafor',       un:'@d.okafor',  init:'DO', joined:'15 Mar 2025', invested:1200,  comm:60.00,  status:'active'   },
+  { name:'Aisha Nasser',       un:'@aisha.n',   init:'AN', joined:'10 Mar 2025', invested:5000,  comm:250.00, status:'active'   },
+  { name:'Tom Brightwell',     un:'@tombright', init:'TB', joined:'02 Mar 2025', invested:0,     comm:0.00,   status:'pending'  },
+  { name:'Chloe Mercier',      un:'@c.mercier', init:'CM', joined:'24 Feb 2025', invested:2400,  comm:120.00, status:'active'   },
+  { name:'Rajan Mehta',        un:'@r.mehta',   init:'RM', joined:'18 Feb 2025', invested:6100,  comm:305.00, status:'active'   },
+  { name:'Ingrid Olsson',      un:'@i.olsson',  init:'IO', joined:'11 Feb 2025', invested:980,   comm:49.00,  status:'active'   },
+  { name:'James Thornton',     un:'@jthornton', init:'JT', joined:'05 Feb 2025', invested:0,     comm:0.00,   status:'pending'  },
+  { name:'Priya Sundar',       un:'@p.sundar',  init:'PS', joined:'28 Jan 2025', invested:3750,  comm:187.50, status:'active'   },
+  { name:'Luca Ferretti',      un:'@lferretti', init:'LF', joined:'20 Jan 2025', invested:1500,  comm:75.00,  status:'active'   },
+  { name:'Fatima Zahra',       un:'@f.zahra',   init:'FZ', joined:'14 Jan 2025', invested:0,     comm:0.00,   status:'inactive' },
+  { name:'Alex Rutherford',    un:'@a.ruth',    init:'AR', joined:'07 Jan 2025', invested:2200,  comm:110.00, status:'active'   },
+  { name:'Yuki Tanaka',        un:'@y.tanaka',  init:'YT', joined:'02 Jan 2025', invested:4400,  comm:220.00, status:'active'   },
+  { name:'Ben Adeyemi',        un:'@ben.ade',   init:'BA', joined:'26 Dec 2024', invested:800,   comm:40.00,  status:'active'   },
+  { name:'Clara Schmidt',      un:'@c.schmidt', init:'CS', joined:'20 Dec 2024', invested:3100,  comm:155.00, status:'active'   },
+  { name:'Nadia Kovalenko',    un:'@n.koval',   init:'NK', joined:'14 Dec 2024', invested:0,     comm:0.00,   status:'inactive' },
+  { name:'Hamid Rashidi',      un:'@h.rashidi', init:'HR', joined:'08 Dec 2024', invested:5500,  comm:275.00, status:'active'   },
+  { name:'Olivia Grant',       un:'@o.grant',   init:'OG', joined:'01 Dec 2024', invested:1900,  comm:95.00,  status:'active'   },
+  { name:'Samuel Deschamps',   un:'@s.deschamps',init:'SD',joined:'24 Nov 2024', invested:2800,  comm:140.00, status:'active'   },
+  { name:'Mei Lin',            un:'@mei.lin',   init:'ML', joined:'18 Nov 2024', invested:700,   comm:35.00,  status:'active'   },
+  { name:'Victor Ibarra',      un:'@v.ibarra',  init:'VI', joined:'10 Nov 2024', invested:0,     comm:0.00,   status:'inactive' },
+  { name:'Anouk Vermeer',      un:'@a.vermeer', init:'AV', joined:'03 Nov 2024', invested:4200,  comm:210.00, status:'active'   },
+];
+
+let currentFilter = 'all';
+let currentPage   = 1;
+const PER_PAGE    = 10;
+
+function getFiltered() {
+  if (currentFilter === 'all') return allReferrals;
+  return allReferrals.filter(r => r.status === currentFilter);
+}
+
+function renderTable() {
+  const filtered = getFiltered();
+  const total    = filtered.length;
+  const pages    = Math.ceil(total / PER_PAGE);
+  const start    = (currentPage - 1) * PER_PAGE;
+  const slice    = filtered.slice(start, start + PER_PAGE);
+  const tbody    = document.getElementById('referral-tbody');
+
+  if (!slice.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="5">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="empty-title">No ${currentFilter} referrals yet</div>
+          <div class="empty-desc">Share your referral link to grow your network.</div>
+        </div>
+      </td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map(r => {
+      const statusBadge = r.status === 'active'
+        ? '<span class="badge b-active">Active</span>'
+        : r.status === 'pending'
+          ? '<span class="badge b-pending">Pending</span>'
+          : '<span class="badge b-inactive">Inactive</span>';
+
+      const investedFmt = r.invested > 0
+        ? `<span style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ink);font-weight:500">$${r.invested.toLocaleString()}</span>`
+        : `<span class="td-sub">—</span>`;
+
+      const commFmt = r.comm > 0
+        ? `<span style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--sage);font-weight:500">+$${r.comm.toFixed(2)}</span>`
+        : `<span class="td-sub">—</span>`;
+
+      return `
+        <tr>
+          <td>
+            <div class="td-user">
+              <div class="td-av">${r.init}</div>
+              <div>
+                <div class="td-name">${r.name}</div>
+                <div class="td-sub">${r.un}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="td-sub">${r.joined}</span></td>
+          <td>${investedFmt}</td>
+          <td>${commFmt}</td>
+          <td>${statusBadge}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  // Update pagination
+  document.getElementById('page-info').textContent =
+    `Showing ${start + 1}–${Math.min(start + PER_PAGE, total)} of ${total} user${total !== 1 ? 's' : ''}`;
+
+  // Render page buttons
+  const pgBtns = document.getElementById('page-btns');
+  let btnsHtml = `<button class="page-btn" onclick="changePage(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>`;
+  for (let i = 1; i <= pages; i++) {
+    btnsHtml += `<button class="page-btn${currentPage === i ? ' active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  btnsHtml += `<button class="page-btn" onclick="changePage(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>`;
+  pgBtns.innerHTML = btnsHtml;
+}
+
+function filterTable(type, btn) {
+  currentFilter = type;
+  currentPage = 1;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function goPage(n) {
+  const pages = Math.ceil(getFiltered().length / PER_PAGE);
+  if (n < 1 || n > pages) return;
+  currentPage = n;
+  renderTable();
+}
+
+function changePage(delta) {
+  goPage(currentPage + delta);
+}
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ═══════════════════════════════════
+   INFO-GRID RESPONSIVE
+═══════════════════════════════════ */
+function applyInfoGridLayout() {
+  const ig = document.getElementById('info-grid');
+  if (window.innerWidth >= 1100) {
+    ig.style.gridTemplateColumns = '1.6fr 1fr';
+  } else {
+    ig.style.gridTemplateColumns = '1fr';
+  }
+}
+applyInfoGridLayout();
+window.addEventListener('resize', applyInfoGridLayout);
+
+/* ═══════════════════════════════════
+   MILESTONE ANIMATION
+═══════════════════════════════════ */
+setTimeout(() => {
+  // 24/50 = 48%
+  const ringEl = document.getElementById('milestone-ring');
+  const pct = 24 / 50;
+  const circumference = 2 * Math.PI * 30;
+  ringEl.style.strokeDasharray  = circumference;
+  ringEl.style.strokeDashoffset = circumference * (1 - pct);
+
+  const bar = document.getElementById('milestone-bar');
+  bar.style.width = '48%';
+}, 400);
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+renderTable();
+</script>
+</body>
+</html>

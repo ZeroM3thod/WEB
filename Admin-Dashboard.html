@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════
+   ROOT — Quiet Luxury Palette
+═══════════════════════════════════ */
+:root {
+  --ink:       #1c1c1c;
+  --cream:     #f6f1e9;
+  --parchment: #ede7da;
+  --gold:      #b8935a;
+  --gold-l:    #d4aa72;
+  --gold-d:    #9a7a47;
+  --sage:      #4a6741;
+  --sage-l:    #6a8c60;
+  --charcoal:  #2e2e2e;
+  --surface:   #faf7f2;
+  --border:    rgba(184,147,90,0.18);
+  --border-h:  rgba(184,147,90,0.35);
+  --text-sec:  #6b6459;
+  --error:     #9b3a3a;
+  --radius:    6px;
+  --sb-w:      240px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* Grain */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+  opacity:.35;
+}
+
+/* BG Canvas */
+#bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.04;
+}
+
+/* ═══════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════ */
+.layout{
+  display:flex;min-height:100vh;position:relative;z-index:2;
+}
+
+/* ═══════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════ */
+.sidebar{
+  width:var(--sb-w);
+  min-height:100vh;
+  background:rgba(250,247,242,0.96);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:400;
+  transition:transform .3s cubic-bezier(.16,1,.3,1);
+  overflow-y:auto;
+}
+@media(max-width:1023px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+}
+
+/* Sidebar top */
+.sb-top{
+  padding:20px 18px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+}
+.sb-logo-mark{
+  width:30px;height:30px;background:var(--ink);
+  border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.sb-logo-mark::after{
+  content:'';position:absolute;bottom:5px;left:50%;
+  transform:translateX(-50%);width:13px;height:1.5px;
+  background:var(--gold);border-radius:2px;
+  box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream);
+}
+.sb-logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.18rem;font-weight:600;
+  color:var(--ink);letter-spacing:.04em;line-height:1;
+}
+.sb-logo-text span{color:var(--gold)}
+.sb-admin-badge{
+  font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);background:rgba(184,147,90,.1);
+  border:1px solid var(--border);border-radius:100px;
+  padding:2px 7px;margin-top:3px;display:inline-block;
+}
+
+/* Sidebar nav */
+.sb-nav{
+  flex:1;padding:14px 10px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sb-section-label{
+  font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--text-sec);padding:10px 10px 4px;
+  display:block;
+}
+
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--radius);
+  text-decoration:none;color:var(--charcoal);
+  font-size:.78rem;letter-spacing:.04em;
+  transition:all .2s;cursor:pointer;
+  border:1px solid transparent;
+  position:relative;
+}
+.sb-item svg{
+  width:16px;height:16px;flex-shrink:0;
+  stroke:currentColor;fill:none;stroke-width:1.8;
+  transition:stroke .2s;
+}
+.sb-item:hover{
+  background:rgba(184,147,90,.07);
+  color:var(--gold);border-color:var(--border);
+}
+.sb-item.active{
+  background:var(--ink);color:var(--cream);border-color:var(--ink);
+}
+.sb-item.active svg{stroke:var(--gold)}
+.sb-badge{
+  margin-left:auto;
+  background:var(--gold);color:var(--cream);
+  font-size:.58rem;font-weight:600;
+  padding:2px 7px;border-radius:100px;
+  min-width:20px;text-align:center;
+}
+.sb-item.active .sb-badge{background:var(--gold-l);color:var(--ink)}
+
+/* Sidebar bottom */
+.sb-bottom{
+  padding:14px 10px;border-top:1px solid var(--border);flex-shrink:0;
+}
+.sb-user{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:var(--radius);
+  cursor:pointer;transition:background .2s;
+}
+.sb-user:hover{background:rgba(184,147,90,.06)}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--parchment);
+  box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0;
+}
+.sb-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-role{font-size:.62rem;color:var(--text-sec);letter-spacing:.04em}
+
+/* ═══════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════ */
+.main-area{
+  flex:1;
+  margin-left:0;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+@media(min-width:1024px){
+  .main-area{margin-left:var(--sb-w)}
+}
+
+/* ═══════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════ */
+.top-header{
+  position:sticky;top:0;z-index:300;
+  background:rgba(246,241,233,0.94);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:62px;
+  display:flex;align-items:center;gap:14px;
+  flex-shrink:0;
+}
+
+/* Hamburger */
+.ham-btn{
+  display:flex;flex-direction:column;gap:4px;
+  cursor:pointer;padding:4px;flex-shrink:0;
+}
+.ham-btn span{display:block;width:19px;height:1.5px;background:var(--ink);transition:all .3s}
+@media(min-width:1024px){.ham-btn{display:none}}
+
+/* Back button (top-left, mobile-friendly) */
+.back-pill{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(184,147,90,.08);
+  border:1px solid var(--border);border-radius:100px;
+  padding:5px 13px 5px 10px;
+  font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--charcoal);cursor:pointer;text-decoration:none;
+  transition:all .22s;white-space:nowrap;flex-shrink:0;
+}
+.back-pill svg{width:13px;height:13px;stroke:var(--gold);stroke-width:2;fill:none}
+.back-pill:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Search */
+.search-wrap{
+  flex:1;max-width:340px;position:relative;
+}
+.search-input{
+  width:100%;padding:8px 12px 8px 34px;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:100px;
+  font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);
+  outline:none;transition:border-color .2s;
+}
+.search-input:focus{border-color:var(--gold)}
+.search-input::placeholder{color:#c0b8ae}
+.search-icon{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  pointer-events:none;
+}
+.search-icon svg{width:14px;height:14px;stroke:var(--text-sec);fill:none;stroke-width:1.8}
+
+/* Right user chip */
+.header-right{
+  display:flex;align-items:center;gap:10px;margin-left:auto;
+}
+.header-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--parchment);box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);
+}
+.header-uinfo{display:none}
+@media(min-width:480px){
+  .header-uinfo{display:block}
+  .header-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+  .header-role{font-size:.62rem;color:var(--text-sec)}
+}
+
+.btn-logout{
+  padding:7px 15px;background:transparent;
+  border:1px solid var(--border);color:var(--text-sec);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+}
+.btn-logout:hover{border-color:var(--error,#9b3a3a);color:var(--error,#9b3a3a)}
+
+/* Notification bell */
+.notif-btn{
+  position:relative;width:34px;height:34px;
+  background:rgba(184,147,90,.07);
+  border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;flex-shrink:0;
+}
+.notif-btn:hover{border-color:var(--gold)}
+.notif-btn svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;stroke-width:1.8}
+.notif-dot{
+  position:absolute;top:-2px;right:-2px;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);border:1.5px solid var(--cream);
+}
+
+/* ═══════════════════════════════════
+   CONTENT WRAPPER
+═══════════════════════════════════ */
+.content{
+  flex:1;padding:28px 24px 48px;
+  max-width:1400px;width:100%;
+}
+
+/* Section labels */
+.sec-label{
+  font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);display:block;margin-bottom:6px;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.4rem,3vw,2rem);font-weight:400;line-height:1.15;color:var(--ink);
+}
+.sec-sub{font-size:.8rem;color:var(--text-sec);font-weight:300;margin-top:4px}
+
+/* ═══════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════ */
+.stats-grid{
+  display:grid;gap:12px;
+  grid-template-columns:repeat(2,1fr);
+}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.stats-grid{grid-template-columns:repeat(5,1fr)}}
+
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:18px 16px;
+  position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:2px;height:0;background:var(--gold);transition:height .4s;
+}
+.stat-card:hover{
+  border-color:rgba(184,147,90,.3);
+  box-shadow:0 6px 24px rgba(184,147,90,.07);
+  transform:translateY(-1px);
+}
+.stat-card:hover::before{height:100%}
+.stat-card::after{
+  content:'';position:absolute;
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,147,90,.05) 0%,transparent 70%);
+  top:-30px;right:-20px;pointer-events:none;
+}
+.stat-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;flex-shrink:0;
+}
+.stat-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.stat-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem;font-weight:400;color:var(--ink);line-height:1;margin-bottom:5px;
+}
+.stat-lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)}
+.stat-change{
+  font-size:.68rem;margin-top:6px;
+  display:flex;align-items:center;gap:3px;
+}
+.ch-up{color:var(--sage)}
+.ch-dn{color:#9b3a3a}
+.ch-neu{color:var(--text-sec)}
+
+/* ═══════════════════════════════════
+   CHARTS SECTION
+═══════════════════════════════════ */
+.charts-grid{
+  display:grid;gap:14px;
+  grid-template-columns:1fr;
+}
+@media(min-width:900px){
+  .charts-grid{grid-template-columns:2fr 1fr}
+}
+
+.chart-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:22px;
+  position:relative;overflow:hidden;
+}
+.chart-card::before{
+  content:'';position:absolute;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,147,90,.04) 0%,transparent 70%);
+  top:-60px;right:-40px;pointer-events:none;
+}
+.chart-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:400;color:var(--ink);margin-bottom:4px;
+}
+.chart-sub{font-size:.7rem;color:var(--text-sec);margin-bottom:16px}
+.chart-wrap{position:relative;height:200px}
+@media(min-width:640px){.chart-wrap{height:240px}}
+
+/* Side stat mini cards */
+.mini-stat{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:8px;padding:14px 16px;
+  transition:border-color .2s;
+}
+.mini-stat:hover{border-color:rgba(184,147,90,.3)}
+.mini-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;font-weight:400;color:var(--ink);line-height:1;margin-bottom:3px;
+}
+.mini-lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)}
+
+.donut-wrap{position:relative;height:150px;margin:10px 0}
+
+/* ═══════════════════════════════════
+   TABLES
+═══════════════════════════════════ */
+.table-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.table-head{
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.table-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:400;color:var(--ink);
+}
+.table-sub{font-size:.7rem;color:var(--text-sec);margin-top:2px}
+
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap::-webkit-scrollbar{height:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--gold)}
+
+table.dtbl{width:100%;border-collapse:collapse;font-size:.78rem;min-width:580px}
+.dtbl thead{position:sticky;top:0;z-index:1}
+.dtbl th{
+  padding:10px 14px;background:var(--parchment);
+  color:var(--text-sec);font-size:.62rem;letter-spacing:.12em;
+  text-transform:uppercase;font-weight:400;
+  border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+}
+.dtbl td{
+  padding:12px 14px;border-bottom:1px solid rgba(184,147,90,.07);
+  color:var(--ink);vertical-align:middle;
+}
+.dtbl tbody tr:last-child td{border-bottom:none}
+.dtbl tbody tr:hover td{background:rgba(184,147,90,.025)}
+
+.td-user{display:flex;align-items:center;gap:9px}
+.td-av{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--parchment);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.7rem;font-weight:600;color:var(--gold);flex-shrink:0;
+}
+.td-name{font-weight:500;color:var(--ink);font-size:.8rem}
+.td-sub{font-size:.66rem;color:var(--text-sec)}
+
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:100px;
+  font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.b-active {background:rgba(74,103,65,.1); color:var(--sage);   border:1px solid rgba(74,103,65,.2)}
+.b-pending{background:rgba(184,147,90,.1);color:var(--gold);   border:1px solid var(--border)}
+.b-reject {background:rgba(155,58,58,.08);color:#9b3a3a;       border:1px solid rgba(155,58,58,.18)}
+.b-approved{background:rgba(74,103,65,.1);color:var(--sage);   border:1px solid rgba(74,103,65,.2)}
+.b-new    {background:rgba(184,147,90,.08);color:var(--gold-d);border:1px solid var(--border)}
+
+/* Action buttons */
+.btn-approve{
+  padding:5px 12px;background:rgba(74,103,65,.1);
+  border:1px solid rgba(74,103,65,.2);color:var(--sage);
+  font-family:'DM Sans',sans-serif;font-size:.67rem;
+  letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .2s;
+}
+.btn-approve:hover{background:rgba(74,103,65,.2);border-color:rgba(74,103,65,.4)}
+.btn-reject{
+  padding:5px 12px;background:rgba(155,58,58,.07);
+  border:1px solid rgba(155,58,58,.16);color:#9b3a3a;
+  font-family:'DM Sans',sans-serif;font-size:.67rem;
+  letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .2s;
+}
+.btn-reject:hover{background:rgba(155,58,58,.15);border-color:rgba(155,58,58,.3)}
+
+/* View all link */
+.view-all{
+  font-size:.72rem;color:var(--gold);letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;text-decoration:none;
+  transition:color .2s;
+}
+.view-all:hover{color:var(--gold-d)}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+#toast{
+  position:fixed;top:20px;left:50%;
+  transform:translateX(-50%) translateY(-90px);
+  background:rgba(28,28,28,.97);
+  border:1px solid rgba(184,147,90,.3);border-radius:10px;
+  padding:11px 24px;z-index:9000;color:var(--gold);
+  font-size:.75rem;letter-spacing:.06em;
+  box-shadow:0 8px 28px rgba(0,0,0,.15);
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok {border-color:rgba(74,103,65,.4);color:var(--sage-l,#6a8c60)}
+#toast.err{border-color:rgba(155,58,58,.4);color:#c97070}
+
+/* ═══════════════════════════════════
+   OVERLAY (mobile sidebar)
+═══════════════════════════════════ */
+.sb-overlay{
+  display:none;position:fixed;inset:0;z-index:350;
+  background:rgba(28,28,28,.4);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.sb-overlay.show{display:block}
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.vis{opacity:1;transform:none}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* Buttons */
+.btn-ghost{
+  padding:7px 16px;background:transparent;color:var(--charcoal);
+  border:1px solid var(--border);font-family:'DM Sans',sans-serif;
+  font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Live dot */
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--sage);
+  display:inline-block;margin-right:4px;flex-shrink:0;
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Recent activity tabs */
+.mini-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;width:fit-content}
+.mini-tab{
+  padding:7px 14px;background:var(--cream);color:var(--text-sec);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:none;border-right:1px solid var(--border);
+}
+.mini-tab:last-child{border-right:none}
+.mini-tab:hover{color:var(--gold)}
+.mini-tab.active{background:var(--ink);color:var(--cream)}
+
+/* Pool bar */
+.pool-bar{height:4px;background:rgba(184,147,90,.12);border-radius:100px;overflow:hidden;margin-top:6px}
+.pool-fill{height:100%;background:var(--gold);border-radius:100px;transition:width 1.4s ease}
+</style>
+</head>
+<body>
+
+<!-- BG Canvas -->
+<canvas id="bg-canvas"></canvas>
+<!-- Toast -->
+<div id="toast">✓</div>
+<!-- Sidebar overlay (mobile) -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+
+<!-- ═════════════════════════════════════════
+     LAYOUT SHELL
+══════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ╔════════════════════════════╗
+       ║        SIDEBAR             ║
+       ╚════════════════════════════╝ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sb-top">
+      <div class="sb-logo-mark"></div>
+      <div>
+        <div class="sb-logo-text">Season<span>Rise</span> 📈</div>
+        <span class="sb-admin-badge">Admin Panel</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sb-nav">
+      <span class="sb-section-label">Main</span>
+
+      <a class="sb-item active" onclick="setNav(this,'Dashboard Overview',event)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <a class="sb-item" onclick="setNav(this,'User Management',event)">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        User Management
+        <span class="sb-badge">50K</span>
+      </a>
+
+      <a class="sb-item" onclick="setNav(this,'Season Management',event)">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Season Management
+      </a>
+
+      <span class="sb-section-label">Requests</span>
+
+      <a class="sb-item" onclick="setNav(this,'Withdraw Requests',event)">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Withdraw Requests
+        <span class="sb-badge">12</span>
+      </a>
+
+      <a class="sb-item" onclick="setNav(this,'Deposit Requests',event)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Deposit Requests
+        <span class="sb-badge">7</span>
+      </a>
+
+      <span class="sb-section-label">Records</span>
+
+      <a class="sb-item" onclick="setNav(this,'Transaction History',event)">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Transaction History
+      </a>
+
+      <a class="sb-item" onclick="setNav(this,'Platform Settings',event)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Settings
+      </a>
+
+    </nav>
+
+    <!-- User bottom -->
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">AD</div>
+        <div>
+          <div class="sb-uname">Admin User</div>
+          <div class="sb-role">Super Administrator</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- ╔════════════════════════════════════════╗
+       ║           MAIN AREA                    ║
+       ╚════════════════════════════════════════╝ -->
+  <div class="main-area">
+
+    <!-- ── TOP HEADER ── -->
+    <header class="top-header">
+
+      <!-- Hamburger (mobile) -->
+      <div class="ham-btn" id="ham-btn" onclick="openSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- Back button -->
+      <a class="back-pill" href="index.html">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </a>
+
+      <!-- Search -->
+      <div class="search-wrap">
+        <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <input class="search-input" type="text" id="search-input"
+          placeholder="Search users…" oninput="filterUsers(this.value)">
+      </div>
+
+      <!-- Right: notifications, user, logout -->
+      <div class="header-right">
+        <div class="notif-btn" onclick="showToast('3 new notifications')">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="header-avatar">AD</div>
+        <div class="header-uinfo">
+          <div class="header-uname">Admin User</div>
+          <div class="header-role">Super Administrator</div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+
+    </header>
+
+
+    <!-- ── CONTENT ── -->
+    <div class="content">
+
+      <!-- ── WELCOME / PAGE TITLE ── -->
+      <div class="reveal" style="margin-bottom:28px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <span class="sec-label">Admin · SeasonRise Platform</span>
+          <h1 class="sec-title" id="page-title">Dashboard Overview</h1>
+          <p class="sec-sub">Wednesday, 1 April 2026 · <span class="live-dot"></span>Platform is live</p>
+        </div>
+        <div style="display:flex;gap:8px;align-self:flex-end;flex-wrap:wrap">
+          <button class="btn-ghost" onclick="showToast('Exporting report…')">Export Report</button>
+          <button class="btn-ghost" onclick="showToast('Refreshing data…')" style="border-color:var(--border)">↻ Refresh</button>
+        </div>
+      </div>
+
+
+      <!-- ── STATS CARDS ── -->
+      <div class="stats-grid reveal" style="margin-bottom:20px;transition-delay:.04s">
+
+        <!-- Total Users -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(28,28,28,.06)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--charcoal)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="stat-val">50,421</div>
+          <div class="stat-lbl">Total Users</div>
+          <div class="stat-change ch-up">↑ +284 this week</div>
+        </div>
+
+        <!-- Total USDT Invested -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(184,147,90,.08)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--gold)"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="stat-val" style="font-size:1.3rem">$104.2M</div>
+          <div class="stat-lbl">USDT Invested</div>
+          <div class="stat-change ch-up">↑ +$2.1M this month</div>
+        </div>
+
+        <!-- Platform Balance -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(74,103,65,.08)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--sage)"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2"/><line x1="12" y1="12" x2="12" y2="16"/><circle cx="12" cy="12" r="1" fill="var(--sage)"/></svg>
+          </div>
+          <div class="stat-val" style="font-size:1.3rem">$48.6M</div>
+          <div class="stat-lbl">Platform Balance</div>
+          <div class="stat-change ch-up">↑ Healthy</div>
+        </div>
+
+        <!-- Active Seasons -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(184,147,90,.08)">
+            <svg viewBox="0 0 24 24" style="stroke:var(--gold)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="stat-val">3</div>
+          <div class="stat-lbl">Active Seasons</div>
+          <div class="stat-change ch-up">S5 · S6 · S7</div>
+        </div>
+
+        <!-- Pending Withdrawals -->
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(155,58,58,.06)">
+            <svg viewBox="0 0 24 24" style="stroke:#9b3a3a"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="stat-val" id="pending-count">12</div>
+          <div class="stat-lbl">Pending Withdrawals</div>
+          <div class="stat-change" style="color:#9b3a3a">⚠ Requires action</div>
+        </div>
+
+      </div>
+
+
+      <!-- ── CHARTS SECTION ── -->
+      <div class="charts-grid reveal" style="margin-bottom:20px;transition-delay:.08s">
+
+        <!-- Main line chart -->
+        <div class="chart-card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+            <div>
+              <div class="chart-title">Platform Growth</div>
+              <div class="chart-sub">Monthly invested USDT & user registrations · Last 8 months</div>
+            </div>
+            <div class="mini-tabs">
+              <button class="mini-tab active" onclick="switchChart('invested',this)">Invested</button>
+              <button class="mini-tab" onclick="switchChart('users',this)">Users</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="mainChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: donut + mini stats -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+
+          <div class="chart-card" style="flex:1">
+            <div class="chart-title" style="font-size:1rem">Season Distribution</div>
+            <div class="chart-sub">Pool allocation by season</div>
+            <div class="donut-wrap">
+              <canvas id="donutChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card" style="padding:16px 20px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="mini-stat">
+                <div class="mini-val">$4.3M</div>
+                <div class="mini-lbl">Total Paid Out</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-val">+23.4%</div>
+                <div class="mini-lbl">Avg Season ROI</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-val">99.8%</div>
+                <div class="mini-lbl">Payout Rate</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-val">7</div>
+                <div class="mini-lbl">Seasons Run</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ── RECENT USERS TABLE ── -->
+      <div class="reveal" style="margin-bottom:20px;transition-delay:.12s">
+        <div class="table-card">
+          <div class="table-head">
+            <div>
+              <div class="table-title">Recent Users</div>
+              <div class="table-sub" id="user-count-label">Showing 5 of 50,421 users</div>
+            </div>
+            <a class="view-all" onclick="showToast('Full user list — coming soon.')">View All →</a>
+          </div>
+          <div class="tbl-wrap">
+            <table class="dtbl">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Joined</th>
+                  <th>Balance</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="user-tbody"></tbody>
+            </table>
+          </div>
+          <div style="padding:12px 20px;border-top:1px solid var(--border);text-align:center" id="no-results" style="display:none">
+            <span style="font-size:.78rem;color:var(--text-sec)">No users match your search.</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ── WITHDRAW REQUESTS TABLE ── -->
+      <div class="reveal" style="transition-delay:.16s">
+        <div class="table-card">
+          <div class="table-head">
+            <div>
+              <div class="table-title">Withdraw Requests</div>
+              <div class="table-sub">Pending approval · <span id="wd-pending-label">12 requests</span></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-ghost" style="font-size:.7rem" onclick="approveAll()">Approve All</button>
+              <a class="view-all" onclick="showToast('Full withdraw history — coming soon.')">View All →</a>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="dtbl" style="min-width:700px">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Amount</th>
+                  <th>Wallet Address</th>
+                  <th>Requested</th>
+                  <th>Season</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="wd-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ── SEASON OVERVIEW STRIP ── -->
+      <div class="divider"></div>
+
+      <div class="reveal" style="transition-delay:.2s">
+        <div style="margin-bottom:16px">
+          <span class="sec-label">Season Monitor</span>
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;color:var(--ink)">Active Season Status</h2>
+        </div>
+        <div style="display:grid;gap:12px;grid-template-columns:1fr" id="season-strip">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+
+</div><!-- /layout -->
+
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ─── CANVAS BG ──────────────────────────────────── */
+const cvs = document.getElementById('bg-canvas');
+const cx  = cvs.getContext('2d');
+let W, H, candles = [], waves = [];
+
+function setupCanvas() {
+  W = cvs.width  = window.innerWidth;
+  H = cvs.height = window.innerHeight;
+  buildScene();
+}
+function buildScene() {
+  const n = Math.max(6, Math.floor(W / 52));
+  candles = Array.from({ length: n }, (_, i) => ({
+    x: (i / n) * W + 10 + Math.random() * 18,
+    y: H * .12 + Math.random() * H * .75,
+    w: 8 + Math.random() * 9, h: 14 + Math.random() * 70,
+    wick: 6 + Math.random() * 22, up: Math.random() > .42,
+    spd: .15 + Math.random() * .35, ph: Math.random() * Math.PI * 2,
+  }));
+  const pts = Math.ceil(W / 36) + 2;
+  waves = [0,1,2,3].map(i => ({
+    pts: Array.from({ length: pts }, (_, j) => ({ x: j*36, y: H*(.1+i*.24)+Math.random()*44 })),
+    spd: .1+i*.04, ph: i*1.4, amp: 13+i*8,
+    col: i%2===0 ? 'rgba(74,103,65,' : 'rgba(184,147,90,',
+    opa: i%2===0 ? '.7)' : '.55)',
+  }));
+}
+let T = 0;
+(function drawBg() {
+  cx.clearRect(0,0,W,H); T+=.011;
+  waves.forEach(w => {
+    cx.beginPath();
+    w.pts.forEach((p,j) => {
+      const y = p.y + Math.sin(T*w.spd+j*.3+w.ph)*w.amp;
+      j===0 ? cx.moveTo(p.x,y) : cx.lineTo(p.x,y);
+    });
+    cx.strokeStyle=w.col+w.opa; cx.lineWidth=1; cx.stroke();
+  });
+  candles.forEach(c => {
+    const b=Math.sin(T*c.spd+c.ph)*7, x=c.x, y=c.y+b;
+    cx.strokeStyle='rgba(28,28,28,.8)'; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(x+c.w/2,y-c.wick); cx.lineTo(x+c.w/2,y+c.h+c.wick); cx.stroke();
+    cx.fillStyle=c.up?'rgba(74,103,65,.88)':'rgba(184,147,90,.82)';
+    cx.fillRect(x,y,c.w,c.h); cx.strokeRect(x,y,c.w,c.h);
+  });
+  requestAnimationFrame(drawBg);
+})();
+window.addEventListener('resize', setupCanvas);
+setupCanvas();
+
+/* ─── SIDEBAR ────────────────────────────────────── */
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sb-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function setNav(el, title, e) {
+  if (e) e.preventDefault();
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-title').textContent = title;
+  closeSidebar();
+  showToast('📌 ' + title);
+}
+
+/* ─── TOAST ──────────────────────────────────────── */
+function showToast(msg, cls = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (cls ? ' ' + cls : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.className = ''; }, 3200);
+}
+
+/* ─── SCROLL REVEAL ──────────────────────────────── */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ─── LOGOUT ─────────────────────────────────────── */
+function handleLogout() {
+  showToast('Logging out…');
+  setTimeout(() => window.location.href = 'index.html', 1400);
+}
+
+/* ─── SAMPLE DATA ────────────────────────────────── */
+const usersData = [
+  { init:'RK', name:'Rakib Kowshar',    un:'@rakib.investor',    email:'hellorakib.rk@gmail.com', joined:'15 Jan 2023', balance:'$2,847.65', status:'active'  },
+  { init:'SN', name:'Sharmin Nahar',    un:'@sharmin.nahar',     email:'sharmin.n@mail.com',       joined:'22 Feb 2023', balance:'$1,420.80', status:'active'  },
+  { init:'AH', name:'Aminul Hossain',   un:'@aminul.h',          email:'aminul.h@gmail.com',       joined:'03 Mar 2023', balance:'$890.40',   status:'active'  },
+  { init:'FK', name:'Farzana Khanam',   un:'@farzana.k',         email:'farzana.k@email.com',      joined:'12 Apr 2023', balance:'$560.00',   status:'active'  },
+  { init:'MR', name:'Mostafizur R.',    un:'@mostafiz.r',        email:'mostafiz.r@gmail.com',     joined:'01 May 2023', balance:'$3,100.00', status:'active'  },
+  { init:'NB', name:'Nasreen Begum',    un:'@nasreen.b',         email:'nasreen.b@hotmail.com',    joined:'19 Jun 2023', balance:'$720.50',   status:'active'  },
+  { init:'JH', name:'Jahangir Hossain', un:'@jahangir.h',        email:'jahangir.h@gmail.com',     joined:'08 Jul 2023', balance:'$500.00',   status:'new'     },
+];
+
+const wdData = [
+  { id:'WD001', init:'RK', name:'Rakib Kowshar',  un:'@rakib.investor', amt:'$1,920.00', wallet:'TRx1A2B3C4D5E6F7G8H9I0J',  date:'30 Mar 2025', season:'S4', status:'pending' },
+  { id:'WD002', init:'SN', name:'Sharmin Nahar',  un:'@sharmin.nahar',  amt:'$600.00',   wallet:'0xAbCdEf1234567890aBcDeF', date:'29 Mar 2025', season:'S4', status:'pending' },
+  { id:'WD003', init:'AH', name:'Aminul Hossain', un:'@aminul.h',       amt:'$380.00',   wallet:'TRy9Z8X7W6V5U4T3S2R1Q0P',  date:'28 Mar 2025', season:'S3', status:'pending' },
+  { id:'WD004', init:'FK', name:'Farzana Khanam', un:'@farzana.k',      amt:'$200.00',   wallet:'0x1a2B3c4D5e6F7g8H9i0JkL', date:'27 Mar 2025', season:'S3', status:'pending' },
+  { id:'WD005', init:'MR', name:'Mostafizur R.',  un:'@mostafiz.r',     amt:'$550.00',   wallet:'TRz0Y9X8W7V6U5T4S3R2Q1P',  date:'26 Mar 2025', season:'S4', status:'pending' },
+];
+
+const seasonStrip = [
+  { name:'Season Five',  period:'May–Aug 2025',   roi:'24–32%', pool:80, filled:65, investors:28400, day:42, total:90, id:5 },
+  { name:'Season Six',   period:'Jun–Sep 2025',   roi:'20–28%', pool:50, filled:97, investors:18200, day:82, total:90, id:6 },
+  { name:'Season Seven', period:'Jul–Oct 2025',   roi:'18–26%', pool:100, filled:18, investors:6800, day:14, total:90, id:7 },
+];
+
+/* ─── RENDER USERS TABLE ─────────────────────────── */
+function renderUsers(data) {
+  const tbody = document.getElementById('user-tbody');
+  const noRes = document.getElementById('no-results');
+  if (!data.length) {
+    tbody.innerHTML = '';
+    noRes.style.display = 'block';
+    document.getElementById('user-count-label').textContent = '0 results found';
+    return;
+  }
+  noRes.style.display = 'none';
+  document.getElementById('user-count-label').textContent = `Showing ${data.length} of 50,421 users`;
+  tbody.innerHTML = data.map(u => `
+    <tr>
+      <td>
+        <div class="td-user">
+          <div class="td-av">${u.init}</div>
+          <div>
+            <div class="td-name">${u.name}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="td-sub">${u.un}</span></td>
+      <td><span class="td-sub">${u.email}</span></td>
+      <td><span class="td-sub">${u.joined}</span></td>
+      <td style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--gold);font-weight:500">${u.balance}</td>
+      <td><span class="badge ${u.status === 'active' ? 'b-active' : 'b-new'}">${u.status}</span></td>
+      <td>
+        <button class="btn-ghost" style="font-size:.65rem;padding:5px 10px"
+          onclick="showToast('Viewing ${u.name}…')">View</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ─── SEARCH FILTER ──────────────────────────────── */
+function filterUsers(q) {
+  if (!q.trim()) { renderUsers(usersData); return; }
+  const lq = q.toLowerCase();
+  const filtered = usersData.filter(u =>
+    u.name.toLowerCase().includes(lq) ||
+    u.un.toLowerCase().includes(lq) ||
+    u.email.toLowerCase().includes(lq)
+  );
+  renderUsers(filtered);
+}
+
+/* ─── RENDER WITHDRAW TABLE ──────────────────────── */
+let wdState = wdData.map(w => ({ ...w })); // mutable copy
+
+function renderWithdraw() {
+  const pending = wdState.filter(w => w.status === 'pending').length;
+  document.getElementById('wd-pending-label').textContent = `${pending} pending request${pending !== 1 ? 's' : ''}`;
+  document.getElementById('pending-count').textContent = pending;
+
+  document.getElementById('wd-tbody').innerHTML = wdState.map(w => {
+    const isPending = w.status === 'pending';
+    const shortWallet = w.wallet.substring(0, 10) + '…' + w.wallet.slice(-4);
+    return `
+      <tr id="wd-row-${w.id}">
+        <td>
+          <div class="td-user">
+            <div class="td-av">${w.init}</div>
+            <div>
+              <div class="td-name">${w.name}</div>
+              <div class="td-sub">${w.un}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ink);font-weight:500">${w.amt}</td>
+        <td>
+          <span class="td-sub" title="${w.wallet}"
+            style="font-family:monospace;font-size:.72rem;cursor:pointer"
+            onclick="copyWallet('${w.wallet}')">
+            ${shortWallet}
+          </span>
+        </td>
+        <td><span class="td-sub">${w.date}</span></td>
+        <td><span class="badge b-pending" style="font-size:.58rem">${w.season}</span></td>
+        <td id="wd-status-${w.id}">
+          <span class="badge ${w.status === 'pending' ? 'b-pending' : w.status === 'approved' ? 'b-approved' : 'b-reject'}">
+            ${w.status}
+          </span>
+        </td>
+        <td>
+          ${isPending
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                 <button class="btn-approve" onclick="approveWd('${w.id}')">Approve</button>
+                 <button class="btn-reject"  onclick="rejectWd('${w.id}')">Reject</button>
+               </div>`
+            : `<span class="td-sub">${w.status === 'approved' ? 'Processed ✓' : 'Declined ✕'}</span>`
+          }
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function approveWd(id) {
+  const w = wdState.find(x => x.id === id);
+  if (!w || w.status !== 'pending') return;
+  if (!confirm(`Approve ${w.amt} withdrawal for ${w.name}?`)) return;
+  w.status = 'approved';
+  renderWithdraw();
+  showToast(`✓ ${w.amt} withdrawal approved for ${w.name}`, 'ok');
+}
+
+function rejectWd(id) {
+  const w = wdState.find(x => x.id === id);
+  if (!w || w.status !== 'pending') return;
+  if (!confirm(`Reject ${w.amt} withdrawal for ${w.name}?`)) return;
+  w.status = 'rejected';
+  renderWithdraw();
+  showToast(`✕ ${w.amt} withdrawal rejected for ${w.name}`, 'err');
+}
+
+function approveAll() {
+  const pending = wdState.filter(w => w.status === 'pending');
+  if (!pending.length) { showToast('No pending requests.'); return; }
+  if (!confirm(`Approve all ${pending.length} pending withdrawals?`)) return;
+  pending.forEach(w => { w.status = 'approved'; });
+  renderWithdraw();
+  showToast(`✓ All ${pending.length} withdrawals approved!`, 'ok');
+}
+
+function copyWallet(addr) {
+  navigator.clipboard.writeText(addr).catch(() => {});
+  showToast('📋 Wallet address copied!');
+}
+
+/* ─── SEASON STRIP ───────────────────────────────── */
+function renderSeasonStrip() {
+  document.getElementById('season-strip').innerHTML = seasonStrip.map(s => {
+    const pct = Math.round(s.filled);
+    const dayPct = Math.round(s.day / s.total * 100);
+    return `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:16px;align-items:center;flex-wrap:wrap;transition:all .3s"
+      onmouseover="this.style.borderColor='rgba(184,147,90,.3)'"
+      onmouseout="this.style.borderColor='var(--border)'">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:500;color:var(--ink);margin-bottom:3px">${s.name}</div>
+        <div style="font-size:.7rem;color:var(--text-sec)">${s.period}</div>
+        <span class="badge b-active" style="margin-top:6px;font-size:.58rem">Live</span>
+      </div>
+      <div>
+        <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:3px">Day Progress</div>
+        <div class="pool-bar"><div class="pool-fill" style="width:${dayPct}%"></div></div>
+        <div style="font-size:.68rem;color:var(--text-sec);margin-top:3px">Day ${s.day} of ${s.total}</div>
+      </div>
+      <div>
+        <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec);margin-bottom:2px">Pool Filled · ${pct}%</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--gold)">${s.roi} ROI</div>
+        <div style="font-size:.68rem;color:var(--text-sec)">${s.investors.toLocaleString()} investors</div>
+      </div>
+      <div>
+        <button class="btn-ghost" style="white-space:nowrap"
+          onclick="showToast('Managing ${s.name}…')">Manage →</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── CHART.JS ───────────────────────────────────── */
+const months = ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+const investedData = [8.2, 12.4, 18.6, 24.1, 31.8, 42.3, 58.7, 104.2];
+const usersData2   = [4200, 8100, 12400, 18900, 24800, 34200, 43100, 50421];
+
+let mainChartInst = null;
+let currentChartMode = 'invested';
+
+function makeGradient(ctx, color) {
+  const g = ctx.createLinearGradient(0, 0, 0, 260);
+  g.addColorStop(0, color.replace('1)', '.18)'));
+  g.addColorStop(1, color.replace('1)', '0)'));
+  return g;
+}
+
+function buildMainChart(mode) {
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  const isInv = mode === 'invested';
+  const data  = isInv ? investedData : usersData2;
+  const label = isInv ? 'USDT Invested ($M)' : 'Users Registered';
+  const color = isInv ? 'rgba(184,147,90,1)' : 'rgba(74,103,65,1)';
+  const grad  = makeGradient(ctx, color);
+
+  if (mainChartInst) mainChartInst.destroy();
+
+  mainChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label, data, fill: true,
+        backgroundColor: grad,
+        borderColor: color,
+        borderWidth: 2.5,
+        pointBackgroundColor: color,
+        pointBorderColor: '#faf7f2',
+        pointBorderWidth: 2,
+        pointRadius: 4, pointHoverRadius: 6,
+        tension: .42,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(28,28,28,.96)',
+          borderColor: 'rgba(184,147,90,.3)', borderWidth: 1,
+          titleColor: '#d4aa72', bodyColor: '#f6f1e9',
+          titleFont: { family: 'Sora, DM Sans', size: 11 },
+          bodyFont: { family: 'DM Sans', size: 12 },
+          padding: 12,
+          callbacks: {
+            label: ctx => isInv
+              ? `  Invested: $${ctx.raw}M`
+              : `  Users: ${ctx.raw.toLocaleString()}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(184,147,90,.07)', drawBorder: false },
+             ticks: { color: '#6b6459', font: { family: 'DM Sans', size: 10 } } },
+        y: { grid: { color: 'rgba(184,147,90,.07)', drawBorder: false },
+             ticks: { color: '#6b6459', font: { family: 'DM Sans', size: 10 },
+               callback: v => isInv ? '$' + v + 'M' : v.toLocaleString() } }
+      },
+      interaction: { intersect: false, mode: 'index' }
+    }
+  });
+}
+
+function switchChart(mode, btn) {
+  currentChartMode = mode;
+  document.querySelectorAll('.mini-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildMainChart(mode);
+}
+
+// Donut chart
+function buildDonut() {
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Season 5', 'Season 6', 'Season 7'],
+      datasets: [{
+        data: [52, 97, 18],
+        backgroundColor: ['rgba(184,147,90,.85)', 'rgba(74,103,65,.8)', 'rgba(28,28,28,.7)'],
+        borderColor: '#faf7f2',
+        borderWidth: 3,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color: '#6b6459', font: { family: 'DM Sans', size: 10 },
+            padding: 12, boxWidth: 10, boxHeight: 10, borderRadius: 50,
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(28,28,28,.96)',
+          borderColor: 'rgba(184,147,90,.3)', borderWidth: 1,
+          titleColor: '#d4aa72', bodyColor: '#f6f1e9',
+          callbacks: { label: ctx => `  ${ctx.label}: ${ctx.raw}% filled` }
+        }
+      }
+    }
+  });
+}
+
+/* ─── INIT ───────────────────────────────────────── */
+renderUsers(usersData);
+renderWithdraw();
+renderSeasonStrip();
+buildMainChart('invested');
+buildDonut();
+
+// Animate pool bars after paint
+setTimeout(() => {
+  document.querySelectorAll('.pool-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0%';
+    setTimeout(() => { el.style.width = w; }, 50);
+  });
+}, 300);
+</script>
+</body>
+</html>

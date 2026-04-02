@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SeasonRise 📈 — Season Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════
+   ROOT — Quiet Luxury Palette
+═══════════════════════════════════ */
+:root {
+  --ink:       #1c1c1c;
+  --cream:     #f6f1e9;
+  --parchment: #ede7da;
+  --gold:      #b8935a;
+  --gold-l:    #d4aa72;
+  --gold-d:    #9a7a47;
+  --sage:      #4a6741;
+  --sage-l:    #6a8c60;
+  --charcoal:  #2e2e2e;
+  --surface:   #faf7f2;
+  --border:    rgba(184,147,90,0.18);
+  --border-h:  rgba(184,147,90,0.35);
+  --text-sec:  #6b6459;
+  --error:     #9b3a3a;
+  --radius:    6px;
+  --sb-w:      240px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* Grain overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+  opacity:.35;
+}
+
+/* BG Canvas */
+#bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.04;
+}
+
+/* ═══════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════ */
+.layout{
+  display:flex;min-height:100vh;position:relative;z-index:2;
+}
+
+/* ═══════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════ */
+.sidebar{
+  width:var(--sb-w);
+  min-height:100vh;
+  background:rgba(250,247,242,0.96);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:400;
+  transition:transform .3s cubic-bezier(.16,1,.3,1);
+  overflow-y:auto;
+}
+@media(max-width:1023px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+}
+
+.sb-top{
+  padding:20px 18px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+}
+.sb-logo-mark{
+  width:30px;height:30px;background:var(--ink);
+  border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.sb-logo-mark::after{
+  content:'';position:absolute;bottom:5px;left:50%;
+  transform:translateX(-50%);width:13px;height:1.5px;
+  background:var(--gold);border-radius:2px;
+  box-shadow:0 -4px 0 var(--gold-l),0 -8px 0 var(--cream);
+}
+.sb-logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.18rem;font-weight:600;
+  color:var(--ink);letter-spacing:.04em;line-height:1;
+}
+.sb-logo-text span{color:var(--gold)}
+.sb-admin-badge{
+  font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);background:rgba(184,147,90,.1);
+  border:1px solid var(--border);border-radius:100px;
+  padding:2px 7px;margin-top:3px;display:inline-block;
+}
+
+.sb-nav{
+  flex:1;padding:14px 10px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sb-section-label{
+  font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--text-sec);padding:10px 10px 4px;
+  display:block;
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--radius);
+  text-decoration:none;color:var(--charcoal);
+  font-size:.78rem;letter-spacing:.04em;
+  transition:all .2s;cursor:pointer;
+  border:1px solid transparent;
+  position:relative;
+}
+.sb-item svg{
+  width:16px;height:16px;flex-shrink:0;
+  stroke:currentColor;fill:none;stroke-width:1.8;
+  transition:stroke .2s;
+}
+.sb-item:hover{
+  background:rgba(184,147,90,.07);
+  color:var(--gold);border-color:var(--border);
+}
+.sb-item.active{
+  background:var(--ink);color:var(--cream);border-color:var(--ink);
+}
+.sb-item.active svg{stroke:var(--gold)}
+.sb-badge{
+  margin-left:auto;
+  background:var(--gold);color:var(--cream);
+  font-size:.58rem;font-weight:600;
+  padding:2px 7px;border-radius:100px;
+  min-width:20px;text-align:center;
+}
+.sb-item.active .sb-badge{background:var(--gold-l);color:var(--ink)}
+
+.sb-bottom{
+  padding:14px 10px;border-top:1px solid var(--border);flex-shrink:0;
+}
+.sb-user{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:var(--radius);
+  cursor:pointer;transition:background .2s;
+}
+.sb-user:hover{background:rgba(184,147,90,.06)}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--parchment);
+  box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:.8rem;font-weight:600;color:var(--gold);flex-shrink:0;
+}
+.sb-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sb-role{font-size:.62rem;color:var(--text-sec);letter-spacing:.04em}
+
+/* Sidebar mobile overlay */
+.sb-overlay{
+  display:none;position:fixed;inset:0;z-index:350;
+  background:rgba(28,28,28,.4);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.sb-overlay.show{display:block}
+
+/* ═══════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════ */
+.main-area{
+  flex:1;
+  margin-left:0;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+@media(min-width:1024px){
+  .main-area{margin-left:var(--sb-w)}
+}
+
+/* ═══════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════ */
+.top-header{
+  position:sticky;top:0;z-index:300;
+  background:rgba(246,241,233,0.94);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:62px;
+  display:flex;align-items:center;gap:14px;
+  flex-shrink:0;
+}
+
+.ham-btn{
+  display:flex;flex-direction:column;gap:4px;
+  cursor:pointer;padding:4px;flex-shrink:0;
+}
+.ham-btn span{display:block;width:19px;height:1.5px;background:var(--ink);transition:all .3s}
+@media(min-width:1024px){.ham-btn{display:none}}
+
+.back-pill{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(184,147,90,.08);
+  border:1px solid var(--border);border-radius:100px;
+  padding:5px 13px 5px 10px;
+  font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--charcoal);cursor:pointer;text-decoration:none;
+  transition:all .22s;white-space:nowrap;flex-shrink:0;
+}
+.back-pill svg{width:13px;height:13px;stroke:var(--gold);stroke-width:2;fill:none}
+.back-pill:hover{border-color:var(--gold);color:var(--gold)}
+
+.header-right{
+  display:flex;align-items:center;gap:10px;margin-left:auto;
+}
+.notif-btn{
+  position:relative;width:34px;height:34px;
+  background:rgba(184,147,90,.07);
+  border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;flex-shrink:0;
+}
+.notif-btn:hover{border-color:var(--gold)}
+.notif-btn svg{width:15px;height:15px;stroke:var(--charcoal);fill:none;stroke-width:1.8}
+.notif-dot{
+  position:absolute;top:-2px;right:-2px;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);border:1.5px solid var(--cream);
+}
+.header-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--parchment);box-shadow:0 0 0 2px var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:.8rem;font-weight:600;color:var(--gold);
+  flex-shrink:0;
+}
+.header-uname{font-size:.78rem;font-weight:500;color:var(--ink);line-height:1.2}
+.header-role{font-size:.62rem;color:var(--text-sec)}
+.header-uinfo{display:none}
+@media(min-width:480px){.header-uinfo{display:block}}
+
+/* ═══════════════════════════════════
+   PAGE CONTENT
+═══════════════════════════════════ */
+.page-wrapper{
+  flex:1;
+  max-width:1200px;
+  padding:28px 20px 60px;
+}
+@media(min-width:640px){.page-wrapper{padding:32px 28px 60px}}
+@media(min-width:1024px){.page-wrapper{padding:36px 40px 80px}}
+
+/* Section labels */
+.sec-label{
+  font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);display:block;margin-bottom:6px;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.4rem,3vw,2rem);font-weight:400;line-height:1.15;color:var(--ink);
+}
+.sec-sub{font-size:.8rem;color:var(--text-sec);font-weight:300;margin-top:4px}
+
+/* ═══════════════════════════════════
+   CARDS
+═══════════════════════════════════ */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;
+  transition:border-color .25s;
+}
+.card-head{
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.card-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:400;color:var(--ink);
+}
+.card-sub{font-size:.7rem;color:var(--text-sec);margin-top:2px}
+.card-body{padding:20px}
+
+/* ═══════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════ */
+.form-grid{
+  display:grid;gap:16px;
+  grid-template-columns:1fr;
+}
+@media(min-width:540px){.form-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.form-grid{grid-template-columns:1fr 1fr 1fr}}
+
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{
+  font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-sec);font-weight:400;
+}
+.form-input{
+  width:100%;padding:9px 12px;
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--ink);
+  outline:none;transition:border-color .2s, box-shadow .2s;
+  -webkit-appearance:none;
+}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,90,.08)}
+.form-input::placeholder{color:#c0b8ae}
+.form-input::-webkit-calendar-picker-indicator{
+  opacity:.5;cursor:pointer;
+  filter:invert(60%) sepia(30%) saturate(400%) hue-rotate(10deg);
+}
+.period-display{
+  width:100%;padding:9px 12px;
+  background:rgba(184,147,90,.05);border:1px dashed var(--border-h);
+  border-radius:var(--radius);
+  font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--gold);
+  min-height:38px;display:flex;align-items:center;
+}
+
+/* ═══════════════════════════════════
+   BUTTONS
+═══════════════════════════════════ */
+.btn-primary{
+  padding:9px 22px;
+  background:var(--ink);color:var(--cream);
+  border:1px solid var(--ink);
+  font-family:'DM Sans',sans-serif;font-size:.75rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+  white-space:nowrap;
+}
+.btn-primary:hover{background:var(--charcoal);border-color:var(--charcoal);box-shadow:0 4px 14px rgba(28,28,28,.15)}
+
+.btn-ghost{
+  padding:7px 16px;background:transparent;color:var(--charcoal);
+  border:1px solid var(--border);font-family:'DM Sans',sans-serif;
+  font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+  white-space:nowrap;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.btn-gold{
+  padding:9px 22px;
+  background:var(--gold);color:var(--cream);
+  border:1px solid var(--gold);
+  font-family:'DM Sans',sans-serif;font-size:.75rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .22s;
+  white-space:nowrap;
+}
+.btn-gold:hover{background:var(--gold-d);border-color:var(--gold-d)}
+
+.btn-danger{
+  padding:7px 14px;background:rgba(155,58,58,.07);
+  border:1px solid rgba(155,58,58,.18);color:var(--error);
+  font-family:'DM Sans',sans-serif;font-size:.68rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .2s;
+  white-space:nowrap;
+}
+.btn-danger:hover{background:rgba(155,58,58,.15);border-color:rgba(155,58,58,.35)}
+
+.btn-sage{
+  padding:7px 14px;background:rgba(74,103,65,.08);
+  border:1px solid rgba(74,103,65,.2);color:var(--sage);
+  font-family:'DM Sans',sans-serif;font-size:.68rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;border-radius:var(--radius);transition:all .2s;
+  white-space:nowrap;
+}
+.btn-sage:hover{background:rgba(74,103,65,.18);border-color:rgba(74,103,65,.35)}
+
+.btn-sm{
+  padding:5px 11px;font-size:.63rem;letter-spacing:.07em;
+}
+
+/* ROI Quick Buttons */
+.roi-quick-btn{
+  padding:5px 11px;background:var(--cream);
+  border:1px solid var(--border);color:var(--charcoal);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;
+  cursor:pointer;border-radius:var(--radius);transition:all .2s;
+}
+.roi-quick-btn:hover{border-color:var(--gold);color:var(--gold)}
+.roi-quick-btn.active-roi{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+/* ═══════════════════════════════════
+   BADGES
+═══════════════════════════════════ */
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:100px;
+  font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.b-running{background:rgba(74,103,65,.1);color:var(--sage);border:1px solid rgba(74,103,65,.2)}
+.b-paused{background:rgba(184,147,90,.1);color:var(--gold);border:1px solid var(--border)}
+.b-closed{background:rgba(28,28,28,.07);color:var(--text-sec);border:1px solid rgba(28,28,28,.12)}
+.b-gold{background:rgba(184,147,90,.1);color:var(--gold-d);border:1px solid var(--border)}
+.b-autoclose{background:rgba(74,103,65,.08);color:var(--sage);border:1px solid rgba(74,103,65,.18)}
+
+/* ═══════════════════════════════════
+   ACTIVE SEASON CARDS
+═══════════════════════════════════ */
+.season-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:20px;
+  transition:border-color .25s, box-shadow .25s;
+  position:relative;overflow:hidden;
+}
+.season-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:2px;height:0;background:var(--gold);transition:height .4s;
+}
+.season-card:hover{border-color:rgba(184,147,90,.3);box-shadow:0 6px 24px rgba(184,147,90,.07)}
+.season-card:hover::before{height:100%}
+
+.season-card.paused{border-color:rgba(184,147,90,.25);opacity:.85}
+.season-card.paused::before{background:var(--gold);height:100%;opacity:.4}
+
+.season-meta-grid{
+  display:grid;gap:10px;
+  grid-template-columns:repeat(2,1fr);
+  margin:14px 0;
+}
+@media(min-width:540px){.season-meta-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.season-meta-grid{grid-template-columns:repeat(6,1fr)}}
+
+.meta-item{}
+.meta-lbl{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:3px}
+.meta-val{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:400;color:var(--ink)}
+.meta-val.gold{color:var(--gold)}
+.meta-val.sage{color:var(--sage)}
+
+.pool-bar{height:3px;background:rgba(184,147,90,.12);border-radius:100px;overflow:hidden;margin-top:5px}
+.pool-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l));border-radius:100px;transition:width 1.4s ease}
+
+.season-actions{
+  display:flex;gap:8px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--border);
+}
+
+/* Auto-close banner */
+.autoclose-banner{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:10px;padding:9px 12px;
+  background:rgba(74,103,65,.06);
+  border:1px solid rgba(74,103,65,.2);
+  border-radius:var(--radius);
+  font-size:.7rem;color:var(--sage);
+}
+.autoclose-banner svg{width:13px;height:13px;stroke:var(--sage);fill:none;stroke-width:2;flex-shrink:0}
+
+/* ═══════════════════════════════════
+   PREVIOUS SEASONS TABLE
+═══════════════════════════════════ */
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap::-webkit-scrollbar{height:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--gold)}
+
+table.dtbl{width:100%;border-collapse:collapse;font-size:.78rem;min-width:580px}
+.dtbl th{
+  padding:10px 14px;background:var(--parchment);
+  color:var(--text-sec);font-size:.62rem;letter-spacing:.12em;
+  text-transform:uppercase;font-weight:400;
+  border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+}
+.dtbl td{
+  padding:12px 14px;border-bottom:1px solid rgba(184,147,90,.07);
+  color:var(--ink);vertical-align:middle;
+}
+.dtbl tbody tr:last-child td{border-bottom:none}
+.dtbl tbody tr:hover td{background:rgba(184,147,90,.025)}
+
+/* ═══════════════════════════════════
+   MODALS
+═══════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(28,28,28,.45);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+
+.modal-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;width:100%;max-width:560px;
+  max-height:90vh;overflow-y:auto;
+  transform:translateY(24px) scale(.97);
+  transition:transform .3s cubic-bezier(.16,1,.3,1);
+  position:relative;
+}
+.modal-overlay.open .modal-box{transform:none}
+
+.modal-header{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--surface);z-index:1;
+}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:400;color:var(--ink)}
+.modal-close{
+  width:30px;height:30px;border-radius:50%;
+  background:transparent;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;flex-shrink:0;
+}
+.modal-close:hover{border-color:var(--gold);background:rgba(184,147,90,.07)}
+.modal-close svg{width:13px;height:13px;stroke:var(--charcoal);fill:none;stroke-width:2}
+.modal-body{padding:20px 22px 24px}
+
+/* Create form panel */
+.create-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+  max-height:0;
+  transition:max-height .5s cubic-bezier(.16,1,.3,1), border-color .3s;
+}
+.create-panel.open{max-height:1000px}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+#toast{
+  position:fixed;top:20px;left:50%;
+  transform:translateX(-50%) translateY(-90px);
+  background:rgba(28,28,28,.97);
+  border:1px solid rgba(184,147,90,.3);border-radius:10px;
+  padding:11px 24px;z-index:9000;color:var(--gold);
+  font-size:.75rem;letter-spacing:.06em;
+  box-shadow:0 8px 28px rgba(0,0,0,.15);
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok {border-color:rgba(74,103,65,.4);color:var(--sage-l,#6a8c60)}
+#toast.err{border-color:rgba(155,58,58,.4);color:#c97070}
+
+/* ═══════════════════════════════════
+   REVEAL ANIMATION
+═══════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.vis{opacity:1;transform:none}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* Live dot */
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--sage);
+  display:inline-block;margin-right:4px;flex-shrink:0;
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Empty state */
+.empty-state{
+  text-align:center;padding:44px 20px;
+  color:var(--text-sec);font-size:.8rem;
+}
+.empty-state .empty-icon{
+  font-size:2rem;margin-bottom:10px;opacity:.5;display:block;
+}
+
+/* Checkbox */
+.check-wrap{display:flex;align-items:center;gap:9px;cursor:pointer}
+.check-box{
+  width:16px;height:16px;border-radius:3px;
+  border:1px solid var(--border);background:var(--cream);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+input[type="checkbox"]{display:none}
+input[type="checkbox"]:checked + .check-box{background:var(--ink);border-color:var(--ink)}
+input[type="checkbox"]:checked + .check-box::after{
+  content:'';display:block;width:9px;height:6px;
+  border-left:1.5px solid var(--cream);border-bottom:1.5px solid var(--cream);
+  transform:rotate(-45deg) translate(0px,-1px);
+}
+.check-label{font-size:.78rem;color:var(--charcoal)}
+
+/* Auto-close info box */
+.autoclose-info{
+  display:none;margin-top:8px;padding:10px 12px;
+  background:rgba(74,103,65,.06);border:1px solid rgba(74,103,65,.2);
+  border-radius:var(--radius);font-size:.7rem;color:var(--sage);
+  line-height:1.55;
+}
+.autoclose-info.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- BG Canvas -->
+<canvas id="bg-canvas"></canvas>
+<!-- Toast -->
+<div id="toast">✓</div>
+<!-- Sidebar mobile overlay -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+
+<!-- ══════════ CREATE/EDIT SEASON MODAL ══════════ -->
+<div class="modal-overlay" id="season-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">Create New Season</div>
+        <div style="font-size:.67rem;color:var(--text-sec);margin-top:2px" id="modal-sub">Fill in the details to launch a new season</div>
+      </div>
+      <button class="modal-close" onclick="closeSeasonModal()">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;gap:14px">
+
+        <div class="form-grid" style="grid-template-columns:1fr 1fr">
+          <div class="form-group">
+            <label class="form-label">Last Entry Date</label>
+            <input class="form-input" type="date" id="f-entry-date" oninput="calcPeriod()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Finish Date</label>
+            <input class="form-input" type="date" id="f-finish-date" oninput="calcPeriod()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Running Period <span style="color:var(--gold);margin-left:4px">Auto-calculated</span></label>
+          <div class="period-display" id="period-display">— Select dates above —</div>
+        </div>
+
+        <div class="form-grid" style="grid-template-columns:1fr 1fr">
+          <div class="form-group">
+            <label class="form-label">Expected ROI Range</label>
+            <input class="form-input" type="text" id="f-roi" placeholder="e.g. 18% – 32%">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Pool Size (USDT)</label>
+            <input class="form-input" type="number" id="f-pool" placeholder="e.g. 5000000">
+          </div>
+        </div>
+
+        <div class="form-grid" style="grid-template-columns:1fr 1fr">
+          <div class="form-group">
+            <label class="form-label">Minimum Entry (USDT)</label>
+            <input class="form-input" type="number" id="f-min" placeholder="e.g. 100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Maximum Entry (USDT)</label>
+            <input class="form-input" type="number" id="f-max" placeholder="e.g. 50000">
+          </div>
+        </div>
+
+        <input type="hidden" id="modal-edit-id" value="">
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap">
+          <button class="btn-ghost" onclick="closeSeasonModal()">Cancel</button>
+          <button class="btn-primary" id="modal-submit-btn" onclick="submitSeasonModal()">
+            Start Season
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CLOSE SEASON MODAL ══════════ -->
+<div class="modal-overlay" id="close-modal">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Close Season</div>
+        <div style="font-size:.67rem;color:var(--text-sec);margin-top:2px">Set Final ROI and choose close method</div>
+      </div>
+      <button class="modal-close" onclick="closeCloseModal()">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;gap:16px">
+
+        <!-- Season name banner -->
+        <div style="padding:12px 14px;background:rgba(184,147,90,.05);border:1px solid var(--border);border-radius:var(--radius)">
+          <div style="font-size:.67rem;color:var(--text-sec);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">Closing Season</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ink)" id="close-season-name">Season 7</div>
+          <div style="font-size:.67rem;color:var(--text-sec);margin-top:3px" id="close-season-dates"></div>
+        </div>
+
+        <!-- Final ROI input -->
+        <div class="form-group">
+          <label class="form-label">Final ROI (%)</label>
+          <input class="form-input" type="number" id="final-roi-input" placeholder="e.g. 24.5" step="0.1" oninput="onRoiInput()">
+        </div>
+
+        <!-- Quick ROI buttons -->
+        <div>
+          <div style="font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:8px">Quick Set ROI</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="roi-quick-btns">
+            <button class="roi-quick-btn" onclick="quickROI(10, this)">+10%</button>
+            <button class="roi-quick-btn" onclick="quickROI(5, this)">+5%</button>
+            <button class="roi-quick-btn" onclick="quickROI(0, this)">0%</button>
+            <button class="roi-quick-btn" onclick="quickROI(-5, this)">−5%</button>
+            <button class="roi-quick-btn" onclick="quickROI(-10, this)">−10%</button>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div style="height:1px;background:var(--border)"></div>
+
+        <!-- Auto-Close toggle -->
+        <div>
+          <label class="check-wrap" onclick="toggleCheck('auto-close-check')">
+            <input type="checkbox" id="auto-close-check">
+            <div class="check-box" id="auto-close-check-box"></div>
+            <div>
+              <div class="check-label">Enable Auto-Close on Finish Date</div>
+              <div style="font-size:.66rem;color:var(--text-sec);margin-top:1px">Season will automatically close at 23:59:59 on the Finish Date with the Final ROI set above</div>
+            </div>
+          </label>
+
+          <!-- Info box shown when auto-close is checked -->
+          <div class="autoclose-info" id="autoclose-info-box">
+            <svg style="display:inline;width:11px;height:11px;stroke:var(--sage);fill:none;stroke-width:2;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/></svg>
+            The season will <strong>not</strong> close immediately. It will remain active and automatically close at <strong>23:59:59 on the Finish Date</strong> using the Final ROI entered above. You can still edit the season until then.
+          </div>
+
+          <!-- Manual close notice (shown when auto-close is OFF) -->
+          <div class="autoclose-info" id="manual-close-info-box" style="display:none;background:rgba(155,58,58,.05);border-color:rgba(155,58,58,.2);color:var(--error)">
+            <svg style="display:inline;width:11px;height:11px;stroke:var(--error);fill:none;stroke-width:2;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            This will <strong>immediately close</strong> the season right now with the Final ROI above. This action cannot be undone.
+          </div>
+        </div>
+
+        <input type="hidden" id="close-season-id" value="">
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px">
+          <button class="btn-ghost" onclick="closeCloseModal()">Cancel</button>
+          <button class="btn-danger" id="confirm-close-btn" style="padding:9px 22px;font-size:.75rem;letter-spacing:.1em" onclick="confirmCloseSeason()">Close Season Now</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CHANGE DATE MODAL ══════════ -->
+<div class="modal-overlay" id="date-modal">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Change Finish Date</div>
+        <div style="font-size:.67rem;color:var(--text-sec);margin-top:2px" id="date-modal-sub">Update the finish date for this season</div>
+      </div>
+      <button class="modal-close" onclick="closeDateModal()">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;gap:14px">
+        <div class="form-group">
+          <label class="form-label">New Finish Date</label>
+          <input class="form-input" type="date" id="new-finish-date">
+        </div>
+        <input type="hidden" id="date-modal-season-id">
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn-ghost" onclick="closeDateModal()">Cancel</button>
+          <button class="btn-primary" onclick="confirmDateChange()">Update Date</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     LAYOUT SHELL
+══════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ╔════════════════════════════╗
+       ║        SIDEBAR             ║
+       ╚════════════════════════════╝ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sb-top">
+      <div class="sb-logo-mark"></div>
+      <div>
+        <div class="sb-logo-text">Season<span>Rise</span> 📈</div>
+        <span class="sb-admin-badge">Admin Panel</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sb-nav">
+      <span class="sb-section-label">Main</span>
+
+      <a class="sb-item" href="Admin-Dashboard.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        User Management
+        <span class="sb-badge">50K</span>
+      </a>
+
+      <a class="sb-item active" href="#">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Season Management
+      </a>
+
+      <span class="sb-section-label">Requests</span>
+
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Withdraw Requests
+        <span class="sb-badge">12</span>
+      </a>
+
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Deposit Requests
+        <span class="sb-badge">7</span>
+      </a>
+
+      <span class="sb-section-label">Records</span>
+
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Transaction History
+      </a>
+
+      <a class="sb-item" href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Settings
+      </a>
+
+    </nav>
+
+    <!-- User bottom -->
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">AD</div>
+        <div>
+          <div class="sb-uname">Admin User</div>
+          <div class="sb-role">Super Administrator</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- ╔════════════════════════════════════════╗
+       ║           MAIN AREA                    ║
+       ╚════════════════════════════════════════╝ -->
+  <div class="main-area">
+
+    <!-- ── TOP HEADER ── -->
+    <header class="top-header">
+
+      <!-- Hamburger (mobile) -->
+      <div class="ham-btn" id="ham-btn" onclick="openSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- Back button -->
+      <a class="back-pill" href="Admin-Dashboard.html">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Dashboard
+      </a>
+
+      <!-- Right: notifications + user -->
+      <div class="header-right">
+        <div class="notif-btn" onclick="showToast('3 new notifications')">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="header-avatar">AD</div>
+        <div class="header-uinfo">
+          <div class="header-uname">Admin User</div>
+          <div class="header-role">Super Administrator</div>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- ── PAGE CONTENT ── -->
+    <div class="page-wrapper">
+
+      <!-- PAGE TITLE + CTA -->
+      <div class="reveal" style="margin-bottom:28px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+        <div>
+          <span class="sec-label">Admin · SeasonRise Platform</span>
+          <h1 class="sec-title">Season Management</h1>
+          <p class="sec-sub"><span class="live-dot"></span>3 seasons active · Last updated just now</p>
+        </div>
+        <div style="align-self:flex-end">
+          <button class="btn-primary" onclick="openSeasonModal()">
+            + Create New Season
+          </button>
+        </div>
+      </div>
+
+
+      <!-- STAT SUMMARY STRIP -->
+      <div class="reveal" style="display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-bottom:24px;transition-delay:.04s" id="stats-strip">
+        <div class="card" style="padding:16px 18px">
+          <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Active Seasons</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--ink)" id="stat-active">3</div>
+        </div>
+        <div class="card" style="padding:16px 18px">
+          <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Total Seasons Run</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--ink)" id="stat-total">7</div>
+        </div>
+        <div class="card" style="padding:16px 18px">
+          <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Avg Final ROI</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold)">+23.4%</div>
+        </div>
+        <div class="card" style="padding:16px 18px">
+          <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sec);margin-bottom:4px">Total Pool (All Seasons)</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--ink)">$46.8M</div>
+        </div>
+      </div>
+      <style>@media(min-width:640px){#stats-strip{grid-template-columns:repeat(4,1fr)}}</style>
+
+
+      <!-- ══════════ ACTIVE SEASONS ══════════ -->
+      <div class="divider" style="margin-top:0"></div>
+
+      <div class="reveal" style="transition-delay:.08s">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div>
+            <span class="sec-label">Live</span>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--ink)">Active Seasons</h2>
+          </div>
+          <span style="font-size:.7rem;color:var(--text-sec)" id="active-count-label">3 seasons running</span>
+        </div>
+
+        <div style="display:grid;gap:14px" id="active-seasons-list"></div>
+
+        <div class="empty-state" id="no-active" style="display:none">
+          <span class="empty-icon">📈</span>
+          <div>No active seasons at the moment.</div>
+          <div style="margin-top:8px">
+            <button class="btn-ghost btn-sm" onclick="openSeasonModal()">Create First Season</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ══════════ PREVIOUS SEASONS ══════════ -->
+      <div class="divider"></div>
+
+      <div class="reveal" style="transition-delay:.12s">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div>
+            <span class="sec-label">History</span>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--ink)">Previous Seasons</h2>
+          </div>
+          <span style="font-size:.7rem;color:var(--text-sec)" id="prev-count-label">4 completed seasons</span>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="dtbl" style="min-width:640px">
+              <thead>
+                <tr>
+                  <th>Season</th>
+                  <th>Period</th>
+                  <th>Running Days</th>
+                  <th>Final ROI</th>
+                  <th>Pool Size</th>
+                  <th>Min / Max Entry</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="prev-seasons-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="no-prev" style="display:none">
+            <span class="empty-icon">📋</span>
+            No previous seasons yet.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-wrapper -->
+  </div><!-- /main-area -->
+</div><!-- /layout -->
+
+
+<script>
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+function openSidebar(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sb-overlay').classList.add('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').classList.remove('show');
+}
+
+/* ══════════════════════════════════════
+   DATA STATE
+══════════════════════════════════════ */
+let seasonCounter = 7;
+
+// autoClose: { finalROI, scheduledTimeout }
+let activeSeasons = [
+  {
+    id: 's5',
+    name: 'Season 5',
+    entryDate: '2026-01-15',
+    finishDate: '2026-03-31',
+    roi: '18% – 28%',
+    pool: 8000000,
+    min: 100,
+    max: 20000,
+    status: 'running',
+    poolFilled: 52,
+    investors: 3241,
+    dayStart: '2026-01-16',
+    autoClose: null,
+  },
+  {
+    id: 's6',
+    name: 'Season 6',
+    entryDate: '2026-02-01',
+    finishDate: '2026-04-30',
+    roi: '20% – 30%',
+    pool: 12000000,
+    min: 200,
+    max: 30000,
+    status: 'running',
+    poolFilled: 97,
+    investors: 5108,
+    dayStart: '2026-02-02',
+    autoClose: null,
+  },
+  {
+    id: 's7',
+    name: 'Season 7',
+    entryDate: '2026-03-10',
+    finishDate: '2026-05-31',
+    roi: '22% – 35%',
+    pool: 15000000,
+    min: 500,
+    max: 50000,
+    status: 'paused',
+    poolFilled: 18,
+    investors: 812,
+    dayStart: '2026-03-11',
+    autoClose: null,
+  },
+];
+
+let prevSeasons = [
+  { id:'ps1', name:'Season 1', entryDate:'2025-04-01', finishDate:'2025-06-30', roi:'18% – 26%', finalROI:24.2, pool:2000000, min:50,  max:10000 },
+  { id:'ps2', name:'Season 2', entryDate:'2025-07-01', finishDate:'2025-09-30', roi:'19% – 28%', finalROI:27.8, pool:3500000, min:100, max:15000 },
+  { id:'ps3', name:'Season 3', entryDate:'2025-10-01', finishDate:'2025-12-31', roi:'20% – 30%', finalROI:18.5, pool:5000000, min:100, max:20000 },
+  { id:'ps4', name:'Season 4', entryDate:'2025-11-01', finishDate:'2026-01-14', roi:'22% – 32%', finalROI:31.1, pool:6500000, min:200, max:25000 },
+];
+
+// Map of season ID → JS timeout handle for scheduled auto-close
+const autoCloseTimers = {};
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function fmt(n){ return Number(n).toLocaleString('en-US') }
+function fmtUSDT(n){
+  if(n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if(n >= 1000)    return '$' + (n/1000).toFixed(0) + 'K';
+  return '$' + fmt(n);
+}
+function fmtDate(d){
+  if(!d) return '—';
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function calcRunningDays(start, end){
+  if(!start||!end) return 0;
+  const s = new Date(start+'T00:00:00'), e = new Date(end+'T00:00:00');
+  return Math.max(0, Math.round((e-s)/(1000*60*60*24)));
+}
+function calcDaysCurrent(dayStart){
+  if(!dayStart) return 0;
+  const s = new Date(dayStart+'T00:00:00'), now = new Date();
+  return Math.max(0, Math.round((now-s)/(1000*60*60*24)));
+}
+function calcPeriodStr(entryDate, finishDate){
+  if(!entryDate||!finishDate) return '— Select dates above —';
+  const ed = new Date(entryDate+'T00:00:00');
+  const fd = new Date(finishDate+'T00:00:00');
+  if(fd <= ed) return '⚠ Finish date must be after entry date';
+  const runStart = new Date(ed);
+  runStart.setDate(runStart.getDate()+1);
+  const days = calcRunningDays(runStart.toISOString().split('T')[0], finishDate);
+  return `${fmtDate(runStart.toISOString().split('T')[0])} → ${fmtDate(finishDate)} (${days} days)`;
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let toastTimer;
+function showToast(msg, type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 3200);
+}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+function updateStats(){
+  document.getElementById('stat-active').textContent = activeSeasons.length;
+  document.getElementById('stat-total').textContent = activeSeasons.length + prevSeasons.length;
+  document.getElementById('active-count-label').textContent =
+    activeSeasons.length === 1 ? '1 season running' : activeSeasons.length + ' seasons running';
+  document.getElementById('prev-count-label').textContent =
+    prevSeasons.length + ' completed season' + (prevSeasons.length!==1?'s':'');
+}
+
+/* ══════════════════════════════════════
+   AUTO-CLOSE ENGINE
+   Schedules a real JS timeout that fires
+   at 23:59:59 on the season's finish date.
+══════════════════════════════════════ */
+function scheduleAutoClose(s){
+  // Cancel any existing timer for this season
+  cancelAutoClose(s.id);
+
+  // Build the target datetime: finishDate at 23:59:59
+  const target = new Date(s.finishDate + 'T23:59:59');
+  const now = new Date();
+  const msUntil = target - now;
+
+  if(msUntil <= 0){
+    // Finish date is already in the past — close immediately
+    executeAutoClose(s.id);
+    return;
+  }
+
+  // Schedule
+  const handle = setTimeout(() => {
+    executeAutoClose(s.id);
+  }, msUntil);
+
+  autoCloseTimers[s.id] = handle;
+  console.log(`[AutoClose] "${s.name}" scheduled in ${Math.round(msUntil/1000)}s (at ${target.toLocaleString()})`);
+}
+
+function cancelAutoClose(id){
+  if(autoCloseTimers[id]){
+    clearTimeout(autoCloseTimers[id]);
+    delete autoCloseTimers[id];
+  }
+}
+
+function executeAutoClose(id){
+  const s = activeSeasons.find(x=>x.id===id);
+  if(!s || !s.autoClose) return;
+
+  const roi = s.autoClose.finalROI;
+
+  prevSeasons.unshift({
+    id: s.id,
+    name: s.name,
+    entryDate: s.entryDate,
+    finishDate: s.finishDate,
+    roi: s.roi,
+    finalROI: roi,
+    pool: s.pool,
+    min: s.min,
+    max: s.max,
+  });
+
+  activeSeasons = activeSeasons.filter(x=>x.id!==id);
+  cancelAutoClose(id);
+  renderAll();
+  showToast(`⏰ ${s.name} auto-closed with +${roi}% ROI`, 'ok');
+}
+
+/* ══════════════════════════════════════
+   RENDER ACTIVE SEASONS
+══════════════════════════════════════ */
+function renderActive(){
+  const list = document.getElementById('active-seasons-list');
+  const noActive = document.getElementById('no-active');
+
+  if(!activeSeasons.length){
+    list.innerHTML = '';
+    noActive.style.display = 'block';
+    return;
+  }
+  noActive.style.display = 'none';
+
+  list.innerHTML = activeSeasons.map(s => {
+    const runStart = (() => {
+      const ed = new Date(s.entryDate+'T00:00:00');
+      ed.setDate(ed.getDate()+1);
+      return ed.toISOString().split('T')[0];
+    })();
+    const totalDays  = calcRunningDays(runStart, s.finishDate);
+    const currentDay = Math.min(calcDaysCurrent(s.dayStart), totalDays);
+    const dayPct     = totalDays > 0 ? Math.round(currentDay/totalDays*100) : 0;
+    const isRunning  = s.status === 'running';
+    const hasAuto    = !!s.autoClose;
+
+    // Countdown text for auto-close banner
+    let countdownText = '';
+    if(hasAuto){
+      const target  = new Date(s.finishDate + 'T23:59:59');
+      const now     = new Date();
+      const msLeft  = target - now;
+      if(msLeft > 0){
+        const dLeft = Math.floor(msLeft / (1000*60*60*24));
+        const hLeft = Math.floor((msLeft % (1000*60*60*24)) / (1000*60*60));
+        countdownText = dLeft > 0
+          ? `Closes in ${dLeft}d ${hLeft}h on ${fmtDate(s.finishDate)} at 23:59:59`
+          : `Closes in ${hLeft}h on ${fmtDate(s.finishDate)} at 23:59:59`;
+      } else {
+        countdownText = `Closing now…`;
+      }
+    }
+
+    return `
+    <div class="season-card ${s.status==='paused'?'paused':''}" id="scard-${s.id}">
+
+      <!-- Card header row -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.18rem;font-weight:500;color:var(--ink)">${s.name}</div>
+          <span class="badge ${isRunning?'b-running':'b-paused'}">${isRunning?'Running':'Paused'}</span>
+          ${hasAuto ? `<span class="badge b-autoclose">⏰ Auto-Close Set</span>` : ''}
+        </div>
+        <div style="font-size:.68rem;color:var(--text-sec)">${fmtDate(s.entryDate)} → ${fmtDate(s.finishDate)}</div>
+      </div>
+
+      <!-- Auto-close banner -->
+      ${hasAuto ? `
+      <div class="autoclose-banner">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span><strong>Final ROI: +${s.autoClose.finalROI}%</strong> &nbsp;·&nbsp; ${countdownText}</span>
+        <button class="btn-ghost btn-sm" style="margin-left:auto;font-size:.6rem;padding:3px 9px;color:var(--error);border-color:rgba(155,58,58,.25)" onclick="cancelAutoCloseUI('${s.id}')">Cancel Auto-Close</button>
+      </div>` : ''}
+
+      <!-- Meta grid -->
+      <div class="season-meta-grid">
+        <div class="meta-item">
+          <div class="meta-lbl">Last Entry</div>
+          <div class="meta-val">${fmtDate(s.entryDate)}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Finish Date</div>
+          <div class="meta-val">${fmtDate(s.finishDate)}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Running Period</div>
+          <div class="meta-val">${totalDays} days</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Expected ROI</div>
+          <div class="meta-val gold">${s.roi}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Pool Size</div>
+          <div class="meta-val">${fmtUSDT(s.pool)}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Min / Max Entry</div>
+          <div class="meta-val">${fmtUSDT(s.min)} / ${fmtUSDT(s.max)}</div>
+        </div>
+      </div>
+
+      <!-- Progress bars -->
+      <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:14px">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Day Progress</span>
+            <span style="font-size:.6rem;color:var(--text-sec)">Day ${currentDay} / ${totalDays}</span>
+          </div>
+          <div class="pool-bar"><div class="pool-fill" style="width:${dayPct}%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sec)">Pool Filled</span>
+            <span style="font-size:.6rem;color:var(--text-sec)">${s.poolFilled}% · ${fmt(s.investors)} investors</span>
+          </div>
+          <div class="pool-bar"><div class="pool-fill" style="width:${s.poolFilled}%;background:linear-gradient(90deg,var(--sage),var(--sage-l))"></div></div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="season-actions">
+        <button class="btn-sage btn-sm" onclick="togglePause('${s.id}')">
+          ${isRunning ? '⏸ Pause Season' : '▶ Resume Season'}
+        </button>
+        <button class="btn-ghost btn-sm" onclick="openDateModal('${s.id}')">
+          📅 Change Finish Date
+        </button>
+        <button class="btn-ghost btn-sm" onclick="editPrevSeason('${s.id}')">
+          ✏ Edit
+        </button>
+        <button class="btn-danger btn-sm" onclick="openCloseModal('${s.id}')">
+          ✕ ${hasAuto ? 'Update Close Settings' : 'Close Season'}
+        </button>
+      </div>
+
+    </div>`;
+  }).join('');
+
+  // Animate pool bars
+  setTimeout(()=>{
+    document.querySelectorAll('.pool-fill').forEach(el=>{
+      const w = el.style.width;
+      el.style.width = '0%';
+      setTimeout(()=>{ el.style.width = w; }, 60);
+    });
+  }, 100);
+}
+
+/* ══════════════════════════════════════
+   RENDER PREVIOUS SEASONS
+══════════════════════════════════════ */
+function renderPrev(){
+  const tbody  = document.getElementById('prev-seasons-tbody');
+  const noPrev = document.getElementById('no-prev');
+
+  if(!prevSeasons.length){
+    tbody.innerHTML = '';
+    noPrev.style.display = 'block';
+    return;
+  }
+  noPrev.style.display = 'none';
+
+  tbody.innerHTML = prevSeasons.map(s => {
+    const runStart = (() => {
+      const ed = new Date(s.entryDate+'T00:00:00');
+      ed.setDate(ed.getDate()+1);
+      return ed.toISOString().split('T')[0];
+    })();
+    const days = calcRunningDays(runStart, s.finishDate);
+    const roiColor = s.finalROI >= 20 ? 'var(--sage)' : s.finalROI >= 10 ? 'var(--gold)' : 'var(--error)';
+    return `<tr>
+      <td>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:500;color:var(--ink)">${s.name}</div>
+      </td>
+      <td>
+        <div style="font-size:.75rem;color:var(--ink)">${fmtDate(s.entryDate)}</div>
+        <div style="font-size:.65rem;color:var(--text-sec)">→ ${fmtDate(s.finishDate)}</div>
+      </td>
+      <td style="font-size:.78rem;color:var(--text-sec)">${days} days</td>
+      <td>
+        <span style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:${roiColor};font-weight:500">
+          +${s.finalROI}%
+        </span>
+      </td>
+      <td style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--ink)">${fmtUSDT(s.pool)}</td>
+      <td style="font-size:.72rem;color:var(--text-sec)">${fmtUSDT(s.min)} / ${fmtUSDT(s.max)}</td>
+      <td><span class="badge b-closed">Closed</span></td>
+      <td>
+        <button class="btn-ghost btn-sm" onclick="editPrevSeason('${s.id}')">Edit</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   RENDER ALL
+══════════════════════════════════════ */
+function renderAll(){
+  renderActive();
+  renderPrev();
+  updateStats();
+}
+
+/* ══════════════════════════════════════
+   SEASON MODAL (create / edit)
+══════════════════════════════════════ */
+function openSeasonModal(editId){
+  const modal = document.getElementById('season-modal');
+  const title = document.getElementById('modal-title');
+  const sub   = document.getElementById('modal-sub');
+  const btn   = document.getElementById('modal-submit-btn');
+  const eid   = document.getElementById('modal-edit-id');
+
+  ['f-entry-date','f-finish-date','f-roi','f-pool','f-min','f-max'].forEach(id=>{
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('period-display').textContent = '— Select dates above —';
+  eid.value = '';
+
+  if(editId){
+    const s = [...activeSeasons, ...prevSeasons].find(x=>x.id===editId);
+    if(!s) return;
+    title.textContent = `Edit ${s.name}`;
+    sub.textContent   = 'Update season details';
+    btn.textContent   = 'Save Changes';
+    eid.value = editId;
+    document.getElementById('f-entry-date').value  = s.entryDate;
+    document.getElementById('f-finish-date').value = s.finishDate;
+    document.getElementById('f-roi').value         = s.roi;
+    document.getElementById('f-pool').value        = s.pool;
+    document.getElementById('f-min').value         = s.min;
+    document.getElementById('f-max').value         = s.max;
+    calcPeriod();
+  } else {
+    title.textContent = 'Create New Season';
+    sub.textContent   = 'Fill in the details to launch a new season';
+    btn.textContent   = 'Start Season';
+  }
+
+  modal.classList.add('open');
+}
+
+function closeSeasonModal(){
+  document.getElementById('season-modal').classList.remove('open');
+}
+
+function calcPeriod(){
+  const ed = document.getElementById('f-entry-date').value;
+  const fd = document.getElementById('f-finish-date').value;
+  document.getElementById('period-display').textContent = calcPeriodStr(ed, fd);
+}
+
+function submitSeasonModal(){
+  const editId = document.getElementById('modal-edit-id').value;
+  const ed   = document.getElementById('f-entry-date').value;
+  const fd   = document.getElementById('f-finish-date').value;
+  const roi  = document.getElementById('f-roi').value.trim();
+  const pool = parseFloat(document.getElementById('f-pool').value);
+  const min  = parseFloat(document.getElementById('f-min').value);
+  const max  = parseFloat(document.getElementById('f-max').value);
+
+  if(!ed||!fd){ showToast('⚠ Please set entry and finish dates','err'); return; }
+  if(new Date(fd+'T00:00:00') <= new Date(ed+'T00:00:00')){ showToast('⚠ Finish date must be after entry date','err'); return; }
+  if(!roi){ showToast('⚠ Please enter expected ROI range','err'); return; }
+  if(isNaN(pool)||pool<=0){ showToast('⚠ Please enter a valid pool size','err'); return; }
+  if(isNaN(min)||min<=0||isNaN(max)||max<=0){ showToast('⚠ Please set min / max entry amounts','err'); return; }
+  if(min>=max){ showToast('⚠ Minimum entry must be less than maximum','err'); return; }
+
+  if(editId){
+    const all = [...activeSeasons, ...prevSeasons];
+    const s = all.find(x=>x.id===editId);
+    if(s){
+      s.entryDate  = ed;
+      s.finishDate = fd;
+      s.roi        = roi;
+      s.pool       = pool;
+      s.min        = min;
+      s.max        = max;
+      // Re-schedule if auto-close is active
+      if(s.autoClose) scheduleAutoClose(s);
+      showToast(`✓ ${s.name} updated`, 'ok');
+    }
+  } else {
+    seasonCounter++;
+    const runStart = (() => {
+      const d = new Date(ed+'T00:00:00');
+      d.setDate(d.getDate()+1);
+      return d.toISOString().split('T')[0];
+    })();
+    activeSeasons.push({
+      id:        's'+ seasonCounter,
+      name:      'Season ' + seasonCounter,
+      entryDate: ed,
+      finishDate: fd,
+      roi,
+      pool,
+      min,
+      max,
+      status:    'running',
+      poolFilled: 0,
+      investors:  0,
+      dayStart:   runStart,
+      autoClose:  null,
+    });
+    showToast(`✓ Season ${seasonCounter} launched`, 'ok');
+  }
+
+  closeSeasonModal();
+  renderAll();
+}
+
+/* ══════════════════════════════════════
+   EDIT PREV SEASON
+══════════════════════════════════════ */
+function editPrevSeason(id){
+  openSeasonModal(id);
+}
+
+/* ══════════════════════════════════════
+   PAUSE / RESUME
+══════════════════════════════════════ */
+function togglePause(id){
+  const s = activeSeasons.find(x=>x.id===id);
+  if(!s) return;
+  s.status = s.status === 'running' ? 'paused' : 'running';
+  renderActive();
+  showToast(s.status === 'running'
+    ? `▶ ${s.name} resumed`
+    : `⏸ ${s.name} paused`, 'ok');
+}
+
+/* ══════════════════════════════════════
+   CHANGE DATE MODAL
+══════════════════════════════════════ */
+function openDateModal(id){
+  const s = activeSeasons.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('date-modal-sub').textContent = `Change finish date for ${s.name}`;
+  document.getElementById('new-finish-date').value = s.finishDate;
+  document.getElementById('date-modal-season-id').value = id;
+  document.getElementById('date-modal').classList.add('open');
+}
+function closeDateModal(){
+  document.getElementById('date-modal').classList.remove('open');
+}
+function confirmDateChange(){
+  const id = document.getElementById('date-modal-season-id').value;
+  const nd = document.getElementById('new-finish-date').value;
+  const s  = activeSeasons.find(x=>x.id===id);
+  if(!s||!nd){ showToast('⚠ Please select a date','err'); return; }
+  if(new Date(nd) <= new Date(s.entryDate)){
+    showToast('⚠ Date must be after entry date','err'); return;
+  }
+  s.finishDate = nd;
+  // Re-schedule auto-close with new date if set
+  if(s.autoClose) scheduleAutoClose(s);
+  closeDateModal();
+  renderAll();
+  showToast(`✓ ${s.name} finish date updated to ${fmtDate(nd)}`, 'ok');
+}
+
+/* ══════════════════════════════════════
+   CLOSE SEASON MODAL
+══════════════════════════════════════ */
+function openCloseModal(id){
+  const s = activeSeasons.find(x=>x.id===id);
+  if(!s) return;
+
+  document.getElementById('close-season-name').textContent = s.name;
+  document.getElementById('close-season-dates').textContent =
+    `${fmtDate(s.entryDate)} → ${fmtDate(s.finishDate)}`;
+  document.getElementById('close-season-id').value = id;
+
+  // Pre-fill with existing auto-close ROI if set
+  const existingRoi = s.autoClose ? s.autoClose.finalROI : '';
+  document.getElementById('final-roi-input').value = existingRoi;
+
+  // Reset quick btns
+  document.querySelectorAll('.roi-quick-btn').forEach(b=>b.classList.remove('active-roi'));
+  if(s.autoClose){
+    document.querySelectorAll('.roi-quick-btn').forEach(b=>{
+      if(parseFloat(b.textContent) === existingRoi) b.classList.add('active-roi');
+    });
+  }
+
+  // Reset & set auto-close checkbox to reflect current state
+  const cb = document.getElementById('auto-close-check');
+  cb.checked = !!s.autoClose;
+  syncCheck('auto-close-check');
+  updateCloseModalUI();
+
+  document.getElementById('close-modal').classList.add('open');
+}
+
+function closeCloseModal(){
+  document.getElementById('close-modal').classList.remove('open');
+}
+
+function onRoiInput(){
+  // Clear quick-btn active state when typing manually
+  document.querySelectorAll('.roi-quick-btn').forEach(b=>b.classList.remove('active-roi'));
+}
+
+function quickROI(val, btn){
+  document.getElementById('final-roi-input').value = val;
+  document.querySelectorAll('.roi-quick-btn').forEach(b=>b.classList.remove('active-roi'));
+  btn.classList.add('active-roi');
+}
+
+function updateCloseModalUI(){
+  const isAuto = document.getElementById('auto-close-check').checked;
+  const infoBox    = document.getElementById('autoclose-info-box');
+  const manualBox  = document.getElementById('manual-close-info-box');
+  const confirmBtn = document.getElementById('confirm-close-btn');
+
+  if(isAuto){
+    infoBox.classList.add('show');
+    infoBox.style.display = 'block';
+    manualBox.style.display = 'none';
+    confirmBtn.textContent = 'Enable Auto-Close';
+    confirmBtn.style.background = 'rgba(74,103,65,.08)';
+    confirmBtn.style.borderColor = 'rgba(74,103,65,.25)';
+    confirmBtn.style.color = 'var(--sage)';
+  } else {
+    infoBox.classList.remove('show');
+    infoBox.style.display = 'none';
+    manualBox.style.display = 'block';
+    confirmBtn.textContent = 'Close Season Now';
+    confirmBtn.style.background = '';
+    confirmBtn.style.borderColor = '';
+    confirmBtn.style.color = '';
+  }
+}
+
+function confirmCloseSeason(){
+  const id   = document.getElementById('close-season-id').value;
+  const roi  = parseFloat(document.getElementById('final-roi-input').value);
+  const auto = document.getElementById('auto-close-check').checked;
+  const s    = activeSeasons.find(x=>x.id===id);
+  if(!s) return;
+  if(isNaN(roi)){ showToast('⚠ Please enter a Final ROI','err'); return; }
+
+  if(auto){
+    // ── SCHEDULE AUTO-CLOSE AT FINISH DATE 23:59:59 ──
+    s.autoClose = { finalROI: roi };
+    scheduleAutoClose(s);
+    closeCloseModal();
+    renderAll();
+    showToast(`⏰ Auto-Close set for ${s.name} — closes on ${fmtDate(s.finishDate)} with +${roi}% ROI`, 'ok');
+
+  } else {
+    // ── IMMEDIATE MANUAL CLOSE ──
+    cancelAutoClose(id); // cancel any existing timer
+
+    prevSeasons.unshift({
+      id:        s.id,
+      name:      s.name,
+      entryDate: s.entryDate,
+      finishDate: new Date().toISOString().split('T')[0], // today as actual close date
+      roi:       s.roi,
+      finalROI:  roi,
+      pool:      s.pool,
+      min:       s.min,
+      max:       s.max,
+    });
+    activeSeasons = activeSeasons.filter(x=>x.id!==id);
+    closeCloseModal();
+    renderAll();
+    showToast(`✓ ${s.name} closed with +${roi}% ROI`, 'ok');
+  }
+}
+
+/* ══════════════════════════════════════
+   CANCEL AUTO-CLOSE (from card button)
+══════════════════════════════════════ */
+function cancelAutoCloseUI(id){
+  const s = activeSeasons.find(x=>x.id===id);
+  if(!s) return;
+  cancelAutoClose(id);
+  s.autoClose = null;
+  renderAll();
+  showToast(`✕ Auto-Close cancelled for ${s.name}`, '');
+}
+
+/* ══════════════════════════════════════
+   CHECKBOX HELPER
+══════════════════════════════════════ */
+function toggleCheck(id){
+  const cb = document.getElementById(id);
+  cb.checked = !cb.checked;
+  syncCheck(id);
+  if(id === 'auto-close-check') updateCloseModalUI();
+}
+function syncCheck(id){
+  const cb  = document.getElementById(id);
+  const box = document.getElementById(id+'-box');
+  if(!box) return;
+  box.style.background  = cb.checked ? 'var(--ink)' : '';
+  box.style.borderColor = cb.checked ? 'var(--ink)' : '';
+  box.innerHTML = cb.checked
+    ? `<svg viewBox="0 0 10 8" style="width:9px;height:7px"><polyline points="1,4 3.5,6.5 9,1" style="fill:none;stroke:var(--cream);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/></svg>`
+    : '';
+}
+
+/* ══════════════════════════════════════
+   CLOSE MODALS ON OVERLAY CLICK
+══════════════════════════════════════ */
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e){
+    if(e.target === this){ this.classList.remove('open'); }
+  });
+});
+
+/* ══════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════ */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.05 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ══════════════════════════════════════
+   BG CANVAS — Candlestick + Wave
+══════════════════════════════════════ */
+(function initCanvas(){
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, candles = [], waves = [];
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    buildCandles(); buildWaves();
+  }
+  function buildCandles(){
+    candles = [];
+    const cols = Math.floor(W / 28);
+    for(let i=0;i<cols;i++){
+      candles.push({
+        x: i*28+14,
+        open:  H*0.35+(Math.random()-.5)*H*0.28,
+        close: H*0.35+(Math.random()-.5)*H*0.28,
+        high:0,low:0,
+        speed: 0.003+Math.random()*0.004,
+        phase: Math.random()*Math.PI*2,
+      });
+    }
+    candles.forEach(c=>{
+      c.high = Math.min(c.open,c.close)-Math.random()*H*0.04;
+      c.low  = Math.max(c.open,c.close)+Math.random()*H*0.04;
+    });
+  }
+  function buildWaves(){
+    waves = Array.from({length:3},(_,i)=>({
+      amplitude:40+i*20, freq:0.005+i*0.002,
+      speed:0.0008+i*0.0004, phase:i*Math.PI/1.5,
+      yBase:H*(0.3+i*0.2),
+    }));
+  }
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H); t+=0.012;
+    candles.forEach(c=>{
+      const dy=Math.sin(t*c.speed*100+c.phase)*H*0.015;
+      const o=c.open+dy, cl=c.close-dy;
+      const bull=cl<o;
+      const col=bull?'rgba(74,103,65,1)':'rgba(155,58,58,1)';
+      const bodyH=Math.abs(o-cl)||2, bodyY=Math.min(o,cl);
+      ctx.strokeStyle=col;ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.moveTo(c.x,c.high+dy);ctx.lineTo(c.x,bodyY);
+      ctx.moveTo(c.x,bodyY+bodyH);ctx.lineTo(c.x,c.low+dy);
+      ctx.stroke();
+      ctx.fillStyle=col;
+      ctx.fillRect(c.x-5,bodyY,10,bodyH||2);
+    });
+    waves.forEach((w,wi)=>{
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(184,147,90,${0.4-wi*0.08})`;
+      ctx.lineWidth=1.2-wi*0.2;
+      for(let x=0;x<=W;x+=4){
+        const y=w.yBase+Math.sin(x*w.freq+t*w.speed*100+w.phase)*w.amplitude;
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);
+  resize(); draw();
+})();
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+renderAll();
+</script>
+</body>
+</html>
